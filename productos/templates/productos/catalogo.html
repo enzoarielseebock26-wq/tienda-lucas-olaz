@@ -1,0 +1,497 @@
+{% extends 'productos/base.html' %}
+{% load tienda_extras %}
+
+{% block title %}Catálogo | Lucas Olaz{% endblock %}
+
+{% block content %}
+    <!-- portada editorial diseñada para lucir el logo a la izquierda y los modelos a la derecha -->
+    <section class="relative bg-[#161513] text-[#F7F3EB] overflow-hidden border-b border-[#E3DCCF]">
+        {% if config.imagen_portada %}
+            <img src="{{ config.imagen_portada.url }}" alt="Portada Lucas Olaz"
+                 class="w-full h-[270px] sm:h-[400px] lg:h-[490px] object-cover object-center">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"></div>
+            <!-- barra de accion discreta abajo para no tapar el logo ni a los modelos -->
+            <div class="absolute inset-x-0 bottom-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 sm:pb-8 flex flex-wrap items-center justify-between gap-3">
+                <div class="hidden sm:block">
+                    {% if config.portada_etiqueta %}
+                        <span class="inline-block bg-black/55 backdrop-blur-xs border border-white/20 text-[#E6B89C] text-[10px] font-extrabold uppercase tracking-[0.22em] px-3 py-1 rounded-full">
+                            {{ config.portada_etiqueta }}
+                        </span>
+                    {% endif %}
+                    <p class="font-editorial text-xl lg:text-2xl font-bold text-white mt-1 drop-shadow">
+                        {{ config.portada_titulo }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
+                    <a href="#seccion-catalogo"
+                       class="bg-[#F7F3EB] hover:bg-[#B56A48] text-[#1C1B19] hover:text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition shadow-md">
+                        Explorar colección
+                    </a>
+                    <a href="{% url 'seguimiento_pedido' %}"
+                       class="bg-black/55 hover:bg-black/80 backdrop-blur-xs border border-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-full transition">
+                        Seguir pedido
+                    </a>
+                </div>
+            </div>
+        {% else %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+                {% if config.portada_etiqueta %}
+                    <span class="inline-block bg-white/10 border border-white/15 text-[#E6B89C] text-[11px] font-extrabold uppercase tracking-[0.22em] px-3.5 py-1.5 rounded-full mb-4">
+                        {{ config.portada_etiqueta }}
+                    </span>
+                {% endif %}
+                <h1 class="font-editorial text-4xl sm:text-6xl font-bold tracking-tight max-w-2xl leading-[1.05]">
+                    {{ config.portada_titulo }}
+                </h1>
+                {% if config.portada_subtitulo %}
+                    <p class="text-[#D8CFC0] mt-4 max-w-xl text-sm sm:text-base leading-relaxed">
+                        {{ config.portada_subtitulo }}
+                    </p>
+                {% endif %}
+                <div class="mt-7 flex flex-wrap items-center gap-3">
+                    <a href="#seccion-catalogo"
+                       class="bg-[#F7F3EB] hover:bg-[#B56A48] text-[#1C1B19] hover:text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-full transition">
+                        Explorar colección
+                    </a>
+                    <a href="{% url 'seguimiento_pedido' %}"
+                       class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full transition">
+                        Seguir mi pedido
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- franja de beneficios editorial -->
+    <div class="bg-[#EFECE4] border-b border-[#E3DCCF]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#3D3A34]">
+            {% if config.cuotas_sin_interes > 1 %}
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-[#1C1B19] text-[#F7F3EB] flex items-center justify-center text-[10px] font-extrabold shrink-0">%</span>
+                    <span><strong>Hasta {{ config.cuotas_sin_interes }} cuotas</strong> sin interés</span>
+                </div>
+            {% endif %}
+            {% if config.descuento_transferencia > 0 %}
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-[#B56A48] text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">$</span>
+                    <span><strong>{{ config.descuento_transferencia }}% OFF</strong> abonando por transferencia</span>
+                </div>
+            {% endif %}
+            <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#1C1B19] text-[#F7F3EB] flex items-center justify-center text-[10px] font-extrabold shrink-0">→</span>
+                <span><strong>Envíos rápidos</strong> y retiro en local</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-full bg-[#25D366] text-white flex items-center justify-center text-[10px] font-extrabold shrink-0">✓</span>
+                <span><strong>Atención directa</strong> por WhatsApp</span>
+            </div>
+        </div>
+    </div>
+
+    <main id="seccion-catalogo" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-1">
+        <!-- seccion prendas destacadas -->
+        {% if destacadas %}
+            <section class="mb-14">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#B56A48]">Selección</p>
+                        <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1B19] mt-0.5">Destacados</h2>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {% for prenda in destacadas %}
+                        <article class="group bg-white rounded-3xl border border-[#E3DCCF] overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                            <div class="relative aspect-[4/5] bg-[#EFECE4] overflow-hidden">
+                                <a href="{% url 'detalle_producto' prenda.pk %}" class="block w-full h-full">
+                                    {% if prenda.imagen %}
+                                        <img src="{{ prenda.imagen.url }}" alt="{{ prenda.nombre }}"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                        {% if prenda.imagenes.first %}
+                                            <img src="{{ prenda.imagenes.first.imagen.url }}" alt="{{ prenda.nombre }}"
+                                                 class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition duration-500">
+                                        {% endif %}
+                                    {% elif prenda.imagenes.first %}
+                                        <img src="{{ prenda.imagenes.first.imagen.url }}" alt="{{ prenda.nombre }}"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-[#8C8476] text-sm">Sin foto</div>
+                                    {% endif %}
+                                </a>
+
+                                <span class="absolute top-3 left-3 z-10 bg-[#1C1B19]/90 backdrop-blur-xs text-[#F7F3EB] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                                    ★ Destacada
+                                </span>
+
+                                {% if prenda.descuento > 0 %}
+                                    <span class="absolute top-3 right-3 z-10 bg-[#B56A48] text-white text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full shadow-xs">
+                                        {{ prenda.descuento }}% OFF
+                                    </span>
+                                {% endif %}
+
+                                <button type="button"
+                                        data-fav-id="{{ prenda.pk }}"
+                                        onclick="toggleFavorito(event, {id: {{ prenda.pk }}, nombre: '{{ prenda.nombre|escapejs }}', precio: '{{ prenda.precio_final_formateado|escapejs }}', imagen: '{% if prenda.imagen %}{{ prenda.imagen.url|escapejs }}{% endif %}', url: '{% url 'detalle_producto' prenda.pk %}'})"
+                                        title="Guardar en favoritos"
+                                        class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 backdrop-blur-xs border border-[#D8CFC0] flex items-center justify-center text-lg leading-none text-[#8C8476] hover:scale-110 transition shadow-xs">
+                                    <span class="icono-corazon">♡</span>
+                                </button>
+
+                                {% if prenda.stock > 0 %}
+                                    <button type="button"
+                                            onclick="abrirVistaRapida({{ prenda.pk }})"
+                                            class="absolute bottom-3 left-3 z-10 bg-white/95 hover:bg-[#1C1B19] text-[#1C1B19] hover:text-[#F7F3EB] backdrop-blur-xs text-[11px] font-extrabold px-3.5 py-2 rounded-full shadow-xs sm:opacity-0 sm:group-hover:opacity-100 transition duration-200">
+                                        + Vista rápida
+                                    </button>
+                                {% endif %}
+                            </div>
+
+                            <div class="p-4 sm:p-5 flex flex-col flex-1">
+                                <a href="{% url 'detalle_producto' prenda.pk %}" class="font-bold text-base text-[#1C1B19] hover:text-[#B56A48] transition leading-snug">
+                                    {{ prenda.nombre }}
+                                </a>
+                                <div class="mt-auto pt-3 flex items-end justify-between gap-2">
+                                    <div class="flex flex-col">
+                                        {% if prenda.descuento > 0 %}
+                                            <span class="text-xs text-[#8C8476] line-through">${{ prenda.precio_formateado }}</span>
+                                            <span class="text-lg font-extrabold text-[#B56A48]">${{ prenda.precio_final_formateado }}</span>
+                                        {% else %}
+                                            <span class="text-lg font-extrabold text-[#1C1B19]">${{ prenda.precio_formateado }}</span>
+                                        {% endif %}
+                                        {% if config.cuotas_sin_interes > 1 %}
+                                            <span class="text-[11px] font-semibold text-[#6E675C]">
+                                                {{ config.cuotas_sin_interes }} cuotas s/int de ${{ prenda.precio_final|cuota:config.cuotas_sin_interes }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <a href="{% url 'detalle_producto' prenda.pk %}"
+                                       class="shrink-0 inline-flex items-center bg-[#EFECE4] hover:bg-[#1C1B19] text-[#1C1B19] hover:text-[#F7F3EB] text-xs font-bold px-3.5 py-2 rounded-full transition">
+                                        Ver
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <!-- barra de categorias y orden -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <a href="{% url 'catalogo' %}?orden={{ orden }}{% if talle_actual %}&talle={{ talle_actual }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}#seccion-catalogo"
+                   class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition {% if not categoria_actual %}bg-[#1C1B19] text-[#F7F3EB] shadow-2xs{% else %}bg-[#EFECE4] text-[#3D3A34] border border-[#DDD5C7] hover:border-[#1C1B19]{% endif %}">
+                    Todas
+                </a>
+                {% for codigo, nombre in categorias %}
+                    <a href="{% url 'catalogo' %}?categoria={{ codigo }}{% if busqueda %}&q={{ busqueda }}{% endif %}{% if orden %}&orden={{ orden }}{% endif %}{% if talle_actual %}&talle={{ talle_actual }}{% endif %}#seccion-catalogo"
+                       class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition {% if categoria_actual == codigo %}bg-[#1C1B19] text-[#F7F3EB] shadow-2xs{% else %}bg-[#EFECE4] text-[#3D3A34] border border-[#DDD5C7] hover:border-[#1C1B19]{% endif %}">
+                        {{ nombre }}
+                    </a>
+                {% endfor %}
+            </div>
+
+            <div class="flex items-center justify-between md:justify-end gap-3">
+                <span class="text-xs font-semibold text-[#6E675C]">
+                    {{ prendas|length }} prenda{{ prendas|length|pluralize }}
+                </span>
+
+                <form method="get" action="{% url 'catalogo' %}#seccion-catalogo">
+                    {% if categoria_actual %}
+                        <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+                    {% endif %}
+                    {% if busqueda %}
+                        <input type="hidden" name="q" value="{{ busqueda }}">
+                    {% endif %}
+                    {% if talle_actual %}
+                        <input type="hidden" name="talle" value="{{ talle_actual }}">
+                    {% endif %}
+                    <select name="orden" onchange="this.form.submit()"
+                            class="rounded-full bg-[#EFECE4] border border-[#DDD5C7] px-4 py-2 text-xs font-bold text-[#1C1B19] focus:border-[#1C1B19] focus:outline-none">
+                        <option value="recientes" {% if orden == 'recientes' %}selected{% endif %}>Más nuevos</option>
+                        <option value="menor" {% if orden == 'menor' %}selected{% endif %}>Menor precio</option>
+                        <option value="mayor" {% if orden == 'mayor' %}selected{% endif %}>Mayor precio</option>
+                        <option value="ofertas" {% if orden == 'ofertas' %}selected{% endif %}>Solo ofertas</option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <!-- filtro por talles -->
+        {% if talles_disponibles %}
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-8 pb-4 border-b border-[#E3DCCF]">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E675C] mr-1 shrink-0">Talle:</span>
+                <a href="{% url 'catalogo' %}?orden={{ orden }}{% if categoria_actual %}&categoria={{ categoria_actual }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}#seccion-catalogo"
+                   class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition {% if not talle_actual %}bg-[#1C1B19] text-[#F7F3EB]{% else %}bg-white text-[#5C5549] border border-[#DDD5C7] hover:border-[#1C1B19]{% endif %}">
+                    Todos
+                </a>
+                {% for t in talles_disponibles %}
+                    <a href="{% url 'catalogo' %}?talle={{ t }}{% if categoria_actual %}&categoria={{ categoria_actual }}{% endif %}{% if busqueda %}&q={{ busqueda }}{% endif %}{% if orden %}&orden={{ orden }}{% endif %}#seccion-catalogo"
+                       class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition {% if talle_actual == t %}bg-[#1C1B19] text-[#F7F3EB]{% else %}bg-white text-[#3D3A34] border border-[#DDD5C7] hover:border-[#1C1B19]{% endif %}">
+                        {{ t }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- grilla principal de prendas -->
+        {% if prendas %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for prenda in prendas %}
+                    <article class="group bg-white rounded-3xl border border-[#E3DCCF] overflow-hidden shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                        <div class="relative aspect-[4/5] bg-[#EFECE4] overflow-hidden">
+                            <a href="{% url 'detalle_producto' prenda.pk %}" class="block w-full h-full">
+                                {% if prenda.imagen %}
+                                    <img src="{{ prenda.imagen.url }}" alt="{{ prenda.nombre }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    {% if prenda.imagenes.first %}
+                                        <img src="{{ prenda.imagenes.first.imagen.url }}" alt="{{ prenda.nombre }}"
+                                             class="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition duration-500">
+                                    {% endif %}
+                                {% elif prenda.imagenes.first %}
+                                    <img src="{{ prenda.imagenes.first.imagen.url }}" alt="{{ prenda.nombre }}"
+                                         class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-[#8C8476] text-sm">
+                                        Sin foto
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10 pointer-events-none">
+                                <span class="bg-[#F7F3EB]/95 backdrop-blur-xs text-[#1C1B19] text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                                    {{ prenda.get_categoria_display }}
+                                </span>
+                                {% if prenda.es_nuevo %}
+                                    <span class="bg-[#1C1B19] text-[#F7F3EB] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                                        Nuevo
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {% if prenda.stock == 0 %}
+                                <span class="absolute top-3 right-3 z-10 bg-red-600 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">
+                                    Sin stock
+                                </span>
+                            {% elif prenda.stock <= 2 %}
+                                <span class="absolute top-3 right-3 z-10 bg-amber-600 text-white text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full">
+                                    Últimas {{ prenda.stock }}
+                                </span>
+                            {% elif prenda.descuento > 0 %}
+                                <span class="absolute top-3 right-3 z-10 bg-[#B56A48] text-white text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full shadow-xs">
+                                    {{ prenda.descuento }}% OFF
+                                </span>
+                            {% endif %}
+
+                            <button type="button"
+                                    data-fav-id="{{ prenda.pk }}"
+                                    onclick="toggleFavorito(event, {id: {{ prenda.pk }}, nombre: '{{ prenda.nombre|escapejs }}', precio: '{{ prenda.precio_final_formateado|escapejs }}', imagen: '{% if prenda.imagen %}{{ prenda.imagen.url|escapejs }}{% endif %}', url: '{% url 'detalle_producto' prenda.pk %}'})"
+                                    title="Guardar en favoritos"
+                                    class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 backdrop-blur-xs border border-[#D8CFC0] flex items-center justify-center text-lg leading-none text-[#8C8476] hover:scale-110 transition shadow-xs">
+                                <span class="icono-corazon">♡</span>
+                            </button>
+
+                            {% if prenda.stock > 0 %}
+                                <button type="button"
+                                        onclick="abrirVistaRapida({{ prenda.pk }})"
+                                        class="absolute bottom-3 left-3 z-10 bg-white/95 hover:bg-[#1C1B19] text-[#1C1B19] hover:text-[#F7F3EB] backdrop-blur-xs text-[11px] font-extrabold px-3.5 py-2 rounded-full shadow-xs sm:opacity-0 sm:group-hover:opacity-100 transition duration-200">
+                                    + Vista rápida
+                                </button>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-4 sm:p-5 flex flex-col flex-1">
+                            <a href="{% url 'detalle_producto' prenda.pk %}" class="font-bold text-base text-[#1C1B19] hover:text-[#B56A48] transition leading-snug">
+                                {{ prenda.nombre }}
+                            </a>
+                            {% if prenda.descripcion %}
+                                <p class="text-xs text-[#6E675C] mt-1 line-clamp-2">{{ prenda.descripcion }}</p>
+                            {% endif %}
+
+                            <div class="mt-3 text-xs text-[#6E675C]">
+                                <strong class="text-[#3D3A34]">Talles:</strong> {{ prenda.talles }}
+                            </div>
+
+                            <div class="mt-auto pt-4 flex items-end justify-between gap-2 border-t border-[#EFECE4]">
+                                <div class="flex flex-col">
+                                    {% if prenda.descuento > 0 %}
+                                        <span class="text-xs text-[#8C8476] line-through">${{ prenda.precio_formateado }}</span>
+                                        <span class="text-lg font-extrabold text-[#B56A48]">${{ prenda.precio_final_formateado }}</span>
+                                    {% else %}
+                                        <span class="text-lg font-extrabold text-[#1C1B19]">${{ prenda.precio_formateado }}</span>
+                                    {% endif %}
+                                    {% if config.cuotas_sin_interes > 1 %}
+                                        <span class="text-[11px] font-semibold text-[#6E675C]">
+                                            {{ config.cuotas_sin_interes }} cuotas s/int de ${{ prenda.precio_final|cuota:config.cuotas_sin_interes }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <a href="{% url 'detalle_producto' prenda.pk %}"
+                                   class="shrink-0 inline-flex items-center bg-[#EFECE4] hover:bg-[#1C1B19] text-[#1C1B19] hover:text-[#F7F3EB] text-xs font-bold px-3.5 py-2 rounded-full transition">
+                                    Ver
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-20 bg-white rounded-3xl border border-[#E3DCCF]">
+                <p class="font-editorial text-[#1C1B19] font-bold text-2xl">No encontramos prendas para mostrar</p>
+                <a href="{% url 'catalogo' %}" class="inline-block mt-4 px-6 py-2.5 rounded-full bg-[#1C1B19] text-[#F7F3EB] text-xs font-bold">
+                    Ver todo el catálogo
+                </a>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- modal vista rapida -->
+    <div id="modalVistaRapida" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="cerrarVistaRapida()" class="fixed inset-0 bg-black/55 backdrop-blur-xs"></div>
+        <div class="relative z-10 bg-[#F7F3EB] rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 sm:grid-cols-2 animate-fade-up border border-[#E3DCCF]">
+            <button type="button" onclick="cerrarVistaRapida()"
+                    class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/95 border border-[#D8CFC0] flex items-center justify-center text-lg font-bold text-[#5C5549] hover:text-[#1C1B19]">
+                &times;
+            </button>
+
+            <div class="aspect-[4/5] bg-[#EFECE4] relative">
+                <img id="vrImagen" src="" alt="" class="w-full h-full object-cover">
+            </div>
+
+            <div class="p-6 flex flex-col justify-between bg-white">
+                <div>
+                    <span id="vrCategoria" class="text-[10px] font-extrabold uppercase tracking-widest text-[#B56A48]"></span>
+                    <h3 id="vrNombre" class="font-editorial text-2xl font-bold text-[#1C1B19] mt-1"></h3>
+
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="vrPrecio" class="text-2xl font-extrabold text-[#1C1B19]"></span>
+                        <span id="vrPrecioOrig" class="text-xs text-[#8C8476] line-through hidden"></span>
+                    </div>
+
+                    <p id="vrDescripcion" class="text-xs text-[#6E675C] mt-3 line-clamp-3 leading-relaxed"></p>
+
+                    <div class="mt-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-[#6E675C] mb-2">Elegí tu talle</p>
+                        <div id="vrTalles" class="flex flex-wrap gap-2"></div>
+                        <p id="vrErrorTalle" class="text-xs text-red-600 font-semibold mt-1.5 hidden">Seleccioná un talle disponible.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-2">
+                    <button type="button" onclick="agregarDesdeVistaRapida()"
+                            class="w-full bg-[#1C1B19] hover:bg-[#B56A48] text-[#F7F3EB] font-bold text-xs py-3.5 rounded-full transition">
+                        Agregar al carrito
+                    </button>
+                    <a id="vrLinkDetalle" href="#"
+                       class="block w-full text-center text-xs font-bold text-[#6E675C] hover:text-[#1C1B19] py-1.5">
+                        Ver ficha completa →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const PRENDAS_CATALOGO = {
+        {% for prenda in prendas %}
+        {{ prenda.pk }}: {
+            id: {{ prenda.pk }},
+            nombre: '{{ prenda.nombre|escapejs }}',
+            categoria: '{{ prenda.get_categoria_display|escapejs }}',
+            precio: {{ prenda.precio_final }},
+            precio_fmt: '{{ prenda.precio_final_formateado|escapejs }}',
+            precio_orig_fmt: '{{ prenda.precio_formateado|escapejs }}',
+            descuento: {{ prenda.descuento }},
+            descripcion: '{{ prenda.descripcion|escapejs }}',
+            imagen: '{% if prenda.imagen %}{{ prenda.imagen.url|escapejs }}{% elif prenda.imagenes.first %}{{ prenda.imagenes.first.imagen.url|escapejs }}{% endif %}',
+            url: '{% url "detalle_producto" prenda.pk %}',
+            talles: [
+                {% if prenda.stock_talles.all %}
+                    {% for t in prenda.stock_talles.all %}
+                        { nombre: '{{ t.talle|escapejs }}', stock: {{ t.stock }} },
+                    {% endfor %}
+                {% else %}
+                    { nombre: '{{ prenda.talles|default:"Único"|escapejs }}', stock: {{ prenda.stock }} },
+                {% endif %}
+            ]
+        },
+        {% endfor %}
+    };
+
+    let prendaVR = null;
+    let talleVR = null;
+
+    function abrirVistaRapida(pk) {
+        const p = PRENDAS_CATALOGO[pk];
+        if (!p) return;
+        prendaVR = p;
+        talleVR = null;
+
+        document.getElementById('vrImagen').src = p.imagen || '';
+        document.getElementById('vrCategoria').textContent = p.categoria;
+        document.getElementById('vrNombre').textContent = p.nombre;
+        document.getElementById('vrPrecio').textContent = '$' + p.precio_fmt;
+        document.getElementById('vrDescripcion').textContent = p.descripcion || '';
+        document.getElementById('vrLinkDetalle').href = p.url;
+        document.getElementById('vrErrorTalle').classList.add('hidden');
+
+        const origEl = document.getElementById('vrPrecioOrig');
+        if (p.descuento > 0) {
+            origEl.textContent = '$' + p.precio_orig_fmt;
+            origEl.classList.remove('hidden');
+        } else {
+            origEl.classList.add('hidden');
+        }
+
+        const contTalles = document.getElementById('vrTalles');
+        contTalles.innerHTML = p.talles.map(t => {
+            if (t.stock <= 0) {
+                return `<span class="px-3.5 py-2 rounded-xl border border-[#E3DCCF] text-xs font-bold text-[#C2B9AA] line-through">${t.nombre}</span>`;
+            }
+            return `<button type="button" onclick="seleccionarTalleVR('${t.nombre}', this)"
+                            class="btn-talle-vr px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F7F3EB] text-xs font-bold text-[#1C1B19] hover:border-[#1C1B19] transition">
+                        ${t.nombre}
+                    </button>`;
+        }).join('');
+
+        const modal = document.getElementById('modalVistaRapida');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function seleccionarTalleVR(talle, btn) {
+        talleVR = talle;
+        document.getElementById('vrErrorTalle').classList.add('hidden');
+        document.querySelectorAll('.btn-talle-vr').forEach(b => {
+            b.classList.remove('bg-[#1C1B19]', 'text-[#F7F3EB]', 'border-[#1C1B19]');
+            b.classList.add('bg-[#F7F3EB]', 'text-[#1C1B19]', 'border-[#D8CFC0]');
+        });
+        btn.classList.remove('bg-[#F7F3EB]', 'text-[#1C1B19]', 'border-[#D8CFC0]');
+        btn.classList.add('bg-[#1C1B19]', 'text-[#F7F3EB]', 'border-[#1C1B19]');
+    }
+
+    function cerrarVistaRapida() {
+        const modal = document.getElementById('modalVistaRapida');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function agregarDesdeVistaRapida() {
+        if (!prendaVR) return;
+        if (!talleVR) {
+            document.getElementById('vrErrorTalle').classList.remove('hidden');
+            return;
+        }
+        cerrarVistaRapida();
+        agregarAlCarrito({
+            id: prendaVR.id,
+            nombre: prendaVR.nombre,
+            talle: talleVR,
+            precio: prendaVR.precio,
+            imagen: prendaVR.imagen,
+            cantidad: 1
+        });
+    }
+</script>
+{% endblock %}

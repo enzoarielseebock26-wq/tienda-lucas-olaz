@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lucas Olaz | Ropa · Estilo · Actitud{% endblock %}</title>
+    {% block extra_head %}{% endblock %}
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1B19'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F7F3EB' font-family='Georgia, serif' font-weight='700' font-size='28'%3ELO%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F7F3EB;
+            color: #1C1B19;
+        }
+        .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+        .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-[#F7F3EB] text-[#1C1B19] min-h-screen flex flex-col pb-16 sm:pb-0">
+
+    <form style="display:none">{% csrf_token %}</form>
+
+    <!-- franja superior oscura con oferta flash y anuncios -->
+    {% if config.oferta_flash_fin or config.barra_anuncios %}
+        <div class="bg-[#23221F] text-[#F7F3EB] text-center text-[11px] sm:text-xs font-medium py-2 px-4 tracking-wide flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            {% if config.oferta_flash_fin %}
+                <span id="barraFlash" data-fin="{{ config.oferta_flash_fin|date:'c' }}" class="hidden inline-flex items-center gap-1.5 font-bold text-[#E6B89C]">
+                    <span>{{ config.oferta_flash_texto|default:"Oferta Flash — Termina en:" }}</span>
+                    <span id="contadorFlash" class="bg-white/10 text-white px-2 py-0.5 rounded-full font-extrabold tabular-nums"></span>
+                </span>
+            {% endif %}
+            {% if config.barra_anuncios %}
+                <span class="uppercase tracking-wider text-[11px] text-[#E8E2D5]">{{ config.barra_anuncios }}</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- cabecera principal editorial -->
+    <header class="sticky top-0 z-30 bg-[#F7F3EB]/95 backdrop-blur-md border-b border-[#E3DCCF]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- marca -->
+            <a href="{% url 'catalogo' %}" class="flex items-center gap-2.5 shrink-0 group">
+                {% if config.logo %}
+                    <img src="{{ config.logo.url }}" alt="Lucas Olaz" class="h-10 sm:h-12 w-auto object-contain transition group-hover:opacity-85">
+                {% else %}
+                    <span class="font-editorial text-2xl sm:text-3xl font-bold tracking-[0.06em] text-[#1C1B19] uppercase flex items-center gap-1.5">
+                        LUCAS <span class="text-[#B56A48] text-base">✦</span> OLAZ
+                    </span>
+                {% endif %}
+            </a>
+
+            <!-- buscador escritorio -->
+            <form method="get" action="{% url 'catalogo' %}" class="hidden md:flex items-center flex-1 max-w-md relative">
+                {% if categoria_actual %}
+                    <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+                {% endif %}
+                {% if orden %}
+                    <input type="hidden" name="orden" value="{{ orden }}">
+                {% endif %}
+                <svg class="w-4 h-4 text-[#8C8476] absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ busqueda|default:'' }}"
+                    placeholder="Buscar remeras, buzos, pantalones..."
+                    class="w-full rounded-full bg-[#EFECE4] pl-10 pr-4 py-2 text-sm text-[#1C1B19] placeholder-[#8C8476] border border-[#DDD5C7] focus:border-[#1C1B19] focus:bg-white focus:outline-none transition"
+                >
+            </form>
+
+            <!-- redes + acciones -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- iconos redes sociales en cabecera -->
+                <div class="hidden lg:flex items-center gap-1.5 mr-1">
+                    {% if config.instagram %}
+                        <a href="https://instagram.com/{{ config.instagram }}" target="_blank" rel="noopener" title="Instagram"
+                           class="w-8 h-8 rounded-full border border-[#DDD5C7] bg-[#EFECE4] hover:bg-[#1C1B19] text-[#1C1B19] hover:text-white flex items-center justify-center transition">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>
+                    {% endif %}
+                    {% if config.facebook %}
+                        <a href="{% if 'http' in config.facebook %}{{ config.facebook }}{% else %}https://facebook.com/{{ config.facebook }}{% endif %}" target="_blank" rel="noopener" title="Facebook"
+                           class="w-8 h-8 rounded-full border border-[#DDD5C7] bg-[#EFECE4] hover:bg-[#1877F2] text-[#1C1B19] hover:text-white flex items-center justify-center transition">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+                        </a>
+                    {% endif %}
+                    <a href="https://wa.me/{{ config.whatsapp }}" target="_blank" rel="noopener" title="WhatsApp"
+                       class="w-8 h-8 rounded-full border border-[#DDD5C7] bg-[#EFECE4] hover:bg-[#25D366] text-[#1C1B19] hover:text-white flex items-center justify-center transition">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+                    </a>
+                </div>
+
+                <a href="{% url 'seguimiento_pedido' %}"
+                   class="text-xs font-semibold text-[#3D3A34] hover:text-[#1C1B19] px-2.5 py-1.5 rounded-full hover:bg-[#EFECE4] transition">
+                    Seguir pedido
+                </a>
+                <a href="/admin/"
+                   class="hidden sm:inline-block text-xs font-semibold text-[#6E675C] hover:text-[#1C1B19] px-2 py-1.5 transition">
+                    Admin
+                </a>
+                <button type="button" onclick="abrirFavoritos()" title="Mis favoritos"
+                        class="hidden sm:inline-flex relative items-center gap-1.5 bg-white hover:bg-[#EFECE4] text-[#1C1B19] border border-[#D8CFC0] text-xs font-bold px-3.5 py-2 rounded-full transition">
+                    <span>Favoritos</span>
+                    <span class="text-[#B56A48] text-xs leading-none">♥</span>
+                    <span id="contadorFavoritos" class="text-[11px] font-extrabold text-[#6E675C]">0</span>
+                </button>
+                <button type="button" onclick="abrirCarrito()"
+                        class="relative inline-flex items-center gap-2 bg-[#B56A48] hover:bg-[#9E5838] text-white text-xs font-bold px-4 py-2.5 rounded-full transition shadow-xs">
+                    <span>Carrito</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                    </svg>
+                    <span id="contadorCarrito" class="bg-[#1C1B19] text-[#F7F3EB] text-[11px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- buscador movil -->
+        <div id="buscadorMovilBox" class="md:hidden px-4 pb-3">
+            <form method="get" action="{% url 'catalogo' %}" class="relative">
+                {% if categoria_actual %}
+                    <input type="hidden" name="categoria" value="{{ categoria_actual }}">
+                {% endif %}
+                {% if orden %}
+                    <input type="hidden" name="orden" value="{{ orden }}">
+                {% endif %}
+                <svg class="w-4 h-4 text-[#8C8476] absolute left-3.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                    id="inputBusquedaMovil"
+                    type="text"
+                    name="q"
+                    value="{{ busqueda|default:'' }}"
+                    placeholder="Buscar prendas..."
+                    class="w-full rounded-full bg-[#EFECE4] pl-9 pr-4 py-2 text-sm border border-[#DDD5C7] focus:border-[#1C1B19] focus:bg-white focus:outline-none transition"
+                >
+            </form>
+        </div>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <!-- pie de pagina editorial con redes sociales -->
+    <footer class="border-t border-[#E3DCCF] bg-[#EFECE4] mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <p class="font-editorial text-2xl font-bold uppercase tracking-[0.06em] text-[#1C1B19]">
+                    LUCAS <span class="text-[#B56A48]">✦</span> OLAZ
+                </p>
+                <p class="text-xs text-[#6E675C] mt-1 tracking-wide uppercase">Ropa · Estilo · Actitud</p>
+            </div>
+
+            <!-- botones oficiales con logo de Instagram, Facebook y WhatsApp -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                {% if config.instagram %}
+                    <a href="https://instagram.com/{{ config.instagram }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 bg-white hover:bg-[#1C1B19] text-[#1C1B19] hover:text-white border border-[#D8CFC0] px-4 py-2 rounded-full text-xs font-bold transition shadow-2xs">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        <span>Instagram</span>
+                    </a>
+                {% endif %}
+                {% if config.facebook %}
+                    <a href="{% if 'http' in config.facebook %}{{ config.facebook }}{% else %}https://facebook.com/{{ config.facebook }}{% endif %}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 bg-white hover:bg-[#1877F2] text-[#1C1B19] hover:text-white border border-[#D8CFC0] px-4 py-2 rounded-full text-xs font-bold transition shadow-2xs">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+                        <span>Facebook</span>
+                    </a>
+                {% endif %}
+                <a href="https://wa.me/{{ config.whatsapp }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 bg-white hover:bg-[#25D366] text-[#1C1B19] hover:text-white border border-[#D8CFC0] px-4 py-2 rounded-full text-xs font-bold transition shadow-2xs">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+                    <span>WhatsApp</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs font-semibold text-[#5C5549]">
+                <a href="{% url 'catalogo' %}" class="hover:text-[#1C1B19] transition">Catálogo</a>
+                <a href="{% url 'seguimiento_pedido' %}" class="hover:text-[#1C1B19] transition">Seguimiento</a>
+                <a href="/admin/" class="hover:text-[#1C1B19] transition">Admin</a>
+            </div>
+        </div>
+        <div class="border-t border-[#E3DCCF] py-4 text-center text-[11px] text-[#8C8476]">
+            Creado por Enzo.Bside
+        </div>
+    </footer>
+
+    <!-- barra inferior estilo app en celulares -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-[#F7F3EB]/95 backdrop-blur-md border-t border-[#E3DCCF] h-16 px-4 flex items-center justify-around">
+        <a href="{% url 'catalogo' %}" class="flex flex-col items-center gap-0.5 text-[#3D3A34] hover:text-[#1C1B19]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            <span class="text-[10px] font-bold">Tienda</span>
+        </a>
+        <button type="button" onclick="enfocarBuscadorMovil()" class="flex flex-col items-center gap-0.5 text-[#3D3A34] hover:text-[#1C1B19]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <span class="text-[10px] font-bold">Buscar</span>
+        </button>
+        <button type="button" onclick="abrirFavoritos()" class="relative flex flex-col items-center gap-0.5 text-[#3D3A34] hover:text-[#1C1B19]">
+            <span class="text-[#B56A48] text-lg leading-5">♥</span>
+            <span id="contadorFavoritosMovil" class="absolute -top-1 -right-2 bg-[#B56A48] text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+            <span class="text-[10px] font-bold">Favoritos</span>
+        </button>
+        <button type="button" onclick="abrirCarrito()" class="relative flex flex-col items-center gap-0.5 text-[#1C1B19]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span id="contadorCarritoMovil" class="absolute -top-1 -right-2 bg-[#1C1B19] text-[#F7F3EB] text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+            <span class="text-[10px] font-bold">Carrito</span>
+        </button>
+    </nav>
+
+    <!-- boton whatsapp flotante con logo oficial -->
+    <a id="btnWhatsappFlotante" href="#" target="_blank" rel="noopener" title="Escribinos por WhatsApp"
+       class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-30 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold px-4 py-3 rounded-full shadow-lg hover:shadow-xl flex items-center gap-2 transition hover:-translate-y-0.5">
+        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+        <span>WhatsApp</span>
+    </a>
+
+    <!-- notificacion flotante toast -->
+    <div id="toastNotificacion"
+         class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-[#1C1B19] text-[#F7F3EB] text-xs font-bold px-4 py-2.5 rounded-full shadow-xl">
+    </div>
+
+    <!-- panel lateral de favoritos -->
+    <div id="overlayFavoritos" onclick="cerrarFavoritos()" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-40 hidden"></div>
+    <aside id="panelFavoritos" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#F7F3EB] z-50 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-4 border-b border-[#E3DCCF] flex items-center justify-between bg-white">
+            <h2 class="font-editorial font-bold text-2xl">Mis Favoritos</h2>
+            <button type="button" onclick="cerrarFavoritos()" class="text-[#6E675C] hover:text-[#1C1B19] text-2xl font-bold px-2">&times;</button>
+        </div>
+        <div id="listaFavoritos" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+    </aside>
+
+    <!-- panel lateral del carrito -->
+    <div id="overlayCarrito" onclick="cerrarCarrito()" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-40 hidden"></div>
+    <aside id="panelCarrito" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#F7F3EB] z-50 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-4 border-b border-[#E3DCCF] flex items-center justify-between bg-white">
+            <h2 class="font-editorial font-bold text-2xl">Tu Pedido</h2>
+            <button type="button" onclick="cerrarCarrito()" class="text-[#6E675C] hover:text-[#1C1B19] text-2xl font-bold px-2">&times;</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div id="boxProgresoEnvio" class="hidden bg-white border border-[#E3DCCF] rounded-2xl p-3.5 space-y-2">
+                <p id="textoProgresoEnvio" class="text-xs font-semibold text-[#3D3A34]"></p>
+                <div class="w-full h-2 bg-[#EFECE4] rounded-full overflow-hidden">
+                    <div id="barraProgresoEnvio" class="h-full bg-[#B56A48] rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="listaCarrito" class="space-y-4"></div>
+
+            <!-- datos del cliente y cupon -->
+            <div id="datosClienteCarrito" class="space-y-3 pt-4 border-t border-[#E3DCCF] hidden">
+                <div>
+                    <label for="inputCupon" class="block text-xs font-semibold text-[#3D3A34] mb-1">¿Tenés un cupón de descuento?</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="inputCupon" placeholder="Ej: BIENVENIDO15"
+                               class="flex-1 rounded-xl border border-[#D8CFC0] bg-white px-3 py-2 text-xs font-bold uppercase focus:border-[#1C1B19] focus:outline-none">
+                        <button type="button" id="btnAplicarCupon" onclick="aplicarCupon()"
+                                class="bg-[#1C1B19] hover:bg-[#3D3A34] text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                            Aplicar
+                        </button>
+                    </div>
+                    <div id="mensajeCupon" class="text-xs font-semibold mt-1 hidden"></div>
+                </div>
+
+                <p class="text-xs font-bold uppercase tracking-wider text-[#6E675C] pt-2">Datos para tu pedido</p>
+
+                <div>
+                    <label for="clienteNombre" class="block text-xs font-semibold text-[#3D3A34] mb-1">Tu nombre *</label>
+                    <input type="text" id="clienteNombre" placeholder="Ej: Juan Pérez"
+                           oninput="limpiarErrorNombre()"
+                           class="w-full rounded-xl border border-[#D8CFC0] bg-white px-3 py-2 text-sm focus:border-[#1C1B19] focus:outline-none transition">
+                    <p id="errorNombre" class="text-xs text-red-600 font-semibold mt-1 hidden">
+                        Ingresá tu nombre para poder enviar el pedido.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="clienteEntrega" class="block text-xs font-semibold text-[#3D3A34] mb-1">Entrega</label>
+                        <select id="clienteEntrega" onchange="toggleDireccion()"
+                                class="w-full rounded-xl border border-[#D8CFC0] px-2.5 py-2 text-xs font-medium bg-white focus:border-[#1C1B19] focus:outline-none">
+                            <option value="Retiro en local">Retiro en local</option>
+                            <option value="Envío a domicilio">Envío a domicilio</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="clientePago" class="block text-xs font-semibold text-[#3D3A34] mb-1">Medio de pago</label>
+                        <select id="clientePago" onchange="renderizarCarrito()"
+                                class="w-full rounded-xl border border-[#D8CFC0] px-2.5 py-2 text-xs font-medium bg-white focus:border-[#1C1B19] focus:outline-none">
+                            <option value="Transferencia">Transferencia{% if config.descuento_transferencia > 0 %} ({{ config.descuento_transferencia }}% OFF){% endif %}</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="boxAlias" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Alias para transferir</p>
+                        <p id="textoAlias" class="text-sm font-extrabold text-[#1C1B19] truncate"></p>
+                        <p id="textoTitular" class="text-[11px] text-[#5C5549] truncate"></p>
+                    </div>
+                    <button type="button" id="btnCopiarAlias" onclick="copiarAlias()"
+                            class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-full transition">
+                        Copiar
+                    </button>
+                </div>
+
+                <div id="grupoDireccion" class="hidden">
+                    <label for="clienteDireccion" class="block text-xs font-semibold text-[#3D3A34] mb-1">Dirección de envío *</label>
+                    <input type="text" id="clienteDireccion" placeholder="Ej: Av. San Martín 450, Barrio Centro"
+                           oninput="limpiarErrorDireccion()"
+                           class="w-full rounded-xl border border-[#D8CFC0] bg-white px-3 py-2 text-sm focus:border-[#1C1B19] focus:outline-none transition">
+                    <p id="errorDireccion" class="text-xs text-red-600 font-semibold mt-1 hidden">
+                        Ingresá tu dirección para coordinar el envío.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-[#E3DCCF] bg-white space-y-2">
+            <div id="filaSubtotal" class="hidden flex items-center justify-between text-xs text-[#6E675C]">
+                <span>Subtotal</span>
+                <span id="subtotalCarrito">$0</span>
+            </div>
+            <div id="filaDescuentoCupon" class="hidden flex items-center justify-between text-xs font-semibold text-emerald-700">
+                <span id="etiquetaCuponCarrito">Cupón</span>
+                <span id="descuentoCuponCarrito">-$0</span>
+            </div>
+            <div id="filaDescuentoTransf" class="hidden flex items-center justify-between text-xs font-semibold text-emerald-700">
+                <span>Descuento transferencia ({{ config.descuento_transferencia }}% OFF)</span>
+                <span id="descuentoTransfCarrito">-$0</span>
+            </div>
+            <div id="filaEnvio" class="hidden flex items-center justify-between text-xs font-semibold text-[#3D3A34]">
+                <span>Envío a domicilio</span>
+                <span id="costoEnvioCarrito">$0</span>
+            </div>
+            <div class="flex items-center justify-between text-base font-extrabold pt-1">
+                <span>Total estimado</span>
+                <span id="totalCarrito">$0</span>
+            </div>
+            <button type="button" id="btnEnviarWhatsApp" onclick="enviarPedidoWhatsApp()"
+                    class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm py-3.5 rounded-full transition shadow-sm">
+                Enviar pedido por WhatsApp
+            </button>
+            <button type="button" onclick="vaciarCarrito()"
+                    class="w-full text-xs font-semibold text-[#8C8476] hover:text-red-600 py-1 transition">
+                Vaciar carrito
+            </button>
+        </div>
+    </aside>
+
+    <script>
+        const WHATSAPP_TIENDA = '{{ config.whatsapp|escapejs }}';
+        const DESCUENTO_TRANSFERENCIA = Number('{{ config.descuento_transferencia|default:0 }}') || 0;
+        const ALIAS_TRANSFERENCIA = '{{ config.alias_transferencia|default:""|escapejs }}';
+        const TITULAR_CUENTA = '{{ config.titular_cuenta|default:""|escapejs }}';
+        const COSTO_ENVIO = Number('{{ config.costo_envio|default:0 }}') || 0;
+        const ENVIO_GRATIS_DESDE = Number('{{ config.envio_gratis_desde|default:0 }}') || 0;
+        const STORAGE_KEY = 'tienda_ropa_carrito';
+        const FAV_KEY = 'tienda_ropa_favoritos';
+        const URL_CREAR_PEDIDO = "{% url 'crear_pedido' %}";
+        const URL_VALIDAR_CUPON = "{% url 'validar_cupon' %}";
+
+        let cuponAplicado = null;
+        let toastTimer = null;
+
+        function mostrarToast(texto) {
+            const el = document.getElementById('toastNotificacion');
+            if (!el) return;
+            el.textContent = texto;
+            el.classList.remove('hidden');
+            el.classList.add('animate-fade-up');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.add('hidden'); }, 2400);
+        }
+
+        function enfocarBuscadorMovil() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(() => document.getElementById('inputBusquedaMovil')?.focus(), 250);
+        }
+
+        document.getElementById('btnWhatsappFlotante').href =
+            `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent('Hola Lucas Olaz! Quería hacer una consulta sobre la tienda.')}`;
+
+        (function iniciarOfertaFlash() {
+            const barra = document.getElementById('barraFlash');
+            const contador = document.getElementById('contadorFlash');
+            if (!barra || !contador) return;
+            const fechaFin = new Date(barra.dataset.fin).getTime();
+            if (isNaN(fechaFin)) return;
+
+            function actualizar() {
+                const diff = fechaFin - Date.now();
+                if (diff <= 0) {
+                    barra.classList.add('hidden');
+                    return false;
+                }
+                const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const horas = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const segs = Math.floor((diff / 1000) % 60);
+                const pad = n => String(n).padStart(2, '0');
+                contador.textContent = (dias > 0 ? `${dias}d ` : '') + `${pad(horas)}h ${pad(mins)}m ${pad(segs)}s`;
+                barra.classList.remove('hidden');
+                return true;
+            }
+
+            if (actualizar()) {
+                const timer = setInterval(() => {
+                    if (!actualizar()) clearInterval(timer);
+                }, 1000);
+            }
+        })();
+
+        async function aplicarCupon() {
+            const input = document.getElementById('inputCupon');
+            const msg = document.getElementById('mensajeCupon');
+            const codigo = input.value.trim().toUpperCase();
+            if (!codigo) return;
+
+            try {
+                const resp = await fetch(`${URL_VALIDAR_CUPON}?codigo=${encodeURIComponent(codigo)}`);
+                const data = await resp.json();
+                if (data.ok) {
+                    cuponAplicado = { codigo: data.codigo, descuento: data.descuento };
+                    msg.className = 'text-xs font-semibold mt-1 text-emerald-700 flex items-center justify-between';
+                    msg.innerHTML = `<span>Cupón <strong>${data.codigo}</strong> aplicado (${data.descuento}% OFF)</span><button type="button" onclick="quitarCupon()" class="text-[#8C8476] hover:text-red-600 underline">Quitar</button>`;
+                    mostrarToast(`Cupón ${data.codigo} aplicado`);
+                    renderizarCarrito();
+                } else {
+                    cuponAplicado = null;
+                    msg.className = 'text-xs font-semibold mt-1 text-red-600';
+                    msg.textContent = data.error || 'Cupón inválido.';
+                    renderizarCarrito();
+                }
+            } catch (e) {
+                msg.className = 'text-xs font-semibold mt-1 text-red-600';
+                msg.textContent = 'No se pudo validar el cupón.';
+            }
+        }
+
+        function quitarCupon() {
+            cuponAplicado = null;
+            document.getElementById('inputCupon').value = '';
+            const msg = document.getElementById('mensajeCupon');
+            msg.classList.add('hidden');
+            msg.innerHTML = '';
+            renderizarCarrito();
+        }
+
+        async function copiarAlias() {
+            if (!ALIAS_TRANSFERENCIA) return;
+            const btn = document.getElementById('btnCopiarAlias');
+            try {
+                await navigator.clipboard.writeText(ALIAS_TRANSFERENCIA);
+                btn.textContent = '¡Copiado!';
+                mostrarToast('Alias copiado al portapapeles');
+                setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+            } catch (e) {
+                alert('Alias: ' + ALIAS_TRANSFERENCIA);
+            }
+        }
+
+        function obtenerFavoritos() {
+            try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
+            catch (e) { return []; }
+        }
+
+        function guardarFavoritos(lista) {
+            localStorage.setItem(FAV_KEY, JSON.stringify(lista));
+            renderizarFavoritos();
+        }
+
+        function toggleFavorito(e, prenda) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            const favs = obtenerFavoritos();
+            const idx = favs.findIndex(f => Number(f.id) === Number(prenda.id));
+            if (idx >= 0) {
+                favs.splice(idx, 1);
+                mostrarToast('Quitado de favoritos');
+            } else {
+                favs.push(prenda);
+                mostrarToast('Guardado en favoritos ♥');
+            }
+            guardarFavoritos(favs);
+        }
+
+        function quitarFavorito(id) {
+            guardarFavoritos(obtenerFavoritos().filter(f => Number(f.id) !== Number(id)));
+        }
+
+        function abrirFavoritos() {
+            document.getElementById('overlayFavoritos').classList.remove('hidden');
+            document.getElementById('panelFavoritos').classList.remove('translate-x-full');
+        }
+
+        function cerrarFavoritos() {
+            document.getElementById('overlayFavoritos').classList.add('hidden');
+            document.getElementById('panelFavoritos').classList.add('translate-x-full');
+        }
+
+        function renderizarFavoritos() {
+            const favs = obtenerFavoritos();
+            const badge = document.getElementById('contadorFavoritos');
+            const badgeMovil = document.getElementById('contadorFavoritosMovil');
+            const cont = document.getElementById('listaFavoritos');
+            if (badge) badge.textContent = favs.length;
+            if (badgeMovil) badgeMovil.textContent = favs.length;
+
+            document.querySelectorAll('[data-fav-id]').forEach(btn => {
+                const id = Number(btn.dataset.favId);
+                const activo = favs.some(f => Number(f.id) === id);
+                const icono = btn.querySelector('.icono-corazon') || btn;
+                if (activo) {
+                    btn.classList.add('text-[#B56A48]', 'border-[#B56A48]');
+                    btn.classList.remove('text-[#8C8476]');
+                    icono.textContent = '♥';
+                } else {
+                    btn.classList.remove('text-[#B56A48]', 'border-[#B56A48]');
+                    btn.classList.add('text-[#8C8476]');
+                    icono.textContent = '♡';
+                }
+            });
+
+            if (!cont) return;
+            if (favs.length === 0) {
+                cont.innerHTML = `
+                    <div class="text-center py-16 text-[#8C8476]">
+                        <p class="font-semibold text-[#1C1B19]">Todavía no guardaste favoritos</p>
+                        <p class="text-xs mt-1">Tocá el corazón en cualquier prenda para guardarla acá.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            cont.innerHTML = favs.map(item => `
+                <div class="flex gap-3 items-center bg-white border border-[#E3DCCF] rounded-2xl p-3">
+                    ${item.imagen
+                        ? `<img src="${item.imagen}" alt="" class="w-16 h-20 object-cover rounded-xl bg-[#EFECE4] shrink-0">`
+                        : `<div class="w-16 h-20 rounded-xl bg-[#EFECE4] shrink-0 flex items-center justify-center text-[10px] text-[#8C8476]">Sin foto</div>`
+                    }
+                    <div class="flex-1 min-w-0">
+                        <a href="${item.url}" class="font-bold text-sm text-[#1C1B19] hover:underline truncate block">${item.nombre}</a>
+                        <p class="text-sm font-extrabold text-[#1C1B19] mt-1">$${item.precio}</p>
+                        <div class="flex items-center gap-3 mt-2">
+                            <a href="${item.url}" class="text-xs font-bold bg-[#1C1B19] text-[#F7F3EB] px-3 py-1 rounded-full hover:bg-[#B56A48] transition">Ver prenda</a>
+                            <button type="button" onclick="quitarFavorito(${item.id})" class="ml-auto text-xs text-[#8C8476] hover:text-red-600">Quitar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function obtenerCarrito() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+            catch (e) { return []; }
+        }
+
+        function guardarCarrito(items) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            renderizarCarrito();
+        }
+
+        function formatearPrecio(num) {
+            return '$' + Math.round(Number(num || 0)).toLocaleString('es-AR');
+        }
+
+        function agregarAlCarrito(item) {
+            const carrito = obtenerCarrito();
+            const existente = carrito.find(i => i.id === item.id && i.talle === item.talle);
+            if (existente) existente.cantidad += item.cantidad;
+            else carrito.push(item);
+            guardarCarrito(carrito);
+            abrirCarrito();
+        }
+
+        function cambiarCantidad(index, delta) {
+            const carrito = obtenerCarrito();
+            if (!carrito[index]) return;
+            carrito[index].cantidad += delta;
+            if (carrito[index].cantidad <= 0) carrito.splice(index, 1);
+            guardarCarrito(carrito);
+        }
+
+        function eliminarDelCarrito(index) {
+            const carrito = obtenerCarrito();
+            carrito.splice(index, 1);
+            guardarCarrito(carrito);
+        }
+
+        function vaciarCarrito() {
+            if (obtenerCarrito().length === 0) return;
+            if (confirm('¿Vaciar todo el carrito?')) {
+                quitarCupon();
+                guardarCarrito([]);
+            }
+        }
+
+        function abrirCarrito() {
+            document.getElementById('overlayCarrito').classList.remove('hidden');
+            document.getElementById('panelCarrito').classList.remove('translate-x-full');
+        }
+
+        function cerrarCarrito() {
+            document.getElementById('overlayCarrito').classList.add('hidden');
+            document.getElementById('panelCarrito').classList.add('translate-x-full');
+        }
+
+        function toggleDireccion() {
+            const entrega = document.getElementById('clienteEntrega').value;
+            const grupo = document.getElementById('grupoDireccion');
+            if (entrega === 'Envío a domicilio') {
+                grupo.classList.remove('hidden');
+            } else {
+                grupo.classList.add('hidden');
+                limpiarErrorDireccion(true);
+            }
+            renderizarCarrito();
+        }
+
+        function limpiarErrorNombre() {
+            const input = document.getElementById('clienteNombre');
+            const error = document.getElementById('errorNombre');
+            if (input.value.trim().length > 0) {
+                error.classList.add('hidden');
+                input.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                input.classList.add('border-[#D8CFC0]');
+            }
+        }
+
+        function limpiarErrorDireccion(forzar = false) {
+            const input = document.getElementById('clienteDireccion');
+            const error = document.getElementById('errorDireccion');
+            if (forzar || input.value.trim().length > 0) {
+                error.classList.add('hidden');
+                input.classList.remove('border-red-500', 'ring-1', 'ring-red-500');
+                input.classList.add('border-[#D8CFC0]');
+            }
+        }
+
+        function calcularTotales(carrito) {
+            const subtotal = carrito.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
+            const pago = document.getElementById('clientePago')?.value || 'Transferencia';
+            const entrega = document.getElementById('clienteEntrega')?.value || 'Retiro en local';
+
+            const aplicaCupon = cuponAplicado && cuponAplicado.descuento > 0 && subtotal > 0;
+            const montoCupon = aplicaCupon ? Math.round(subtotal * cuponAplicado.descuento / 100) : 0;
+            const trasCupon = Math.round(subtotal) - montoCupon;
+
+            const aplicaDescuento = pago === 'Transferencia' && DESCUENTO_TRANSFERENCIA > 0 && trasCupon > 0;
+            const totalConDescuento = aplicaDescuento
+                ? Math.round(trasCupon * (100 - DESCUENTO_TRANSFERENCIA) / 100)
+                : trasCupon;
+            const montoDescuento = trasCupon - totalConDescuento;
+
+            const esEnvio = entrega === 'Envío a domicilio' && subtotal > 0;
+            const envioGratis = esEnvio && ENVIO_GRATIS_DESDE > 0 && subtotal >= ENVIO_GRATIS_DESDE;
+            const costoEnvioAplicado = (esEnvio && COSTO_ENVIO > 0 && !envioGratis) ? COSTO_ENVIO : 0;
+            const totalFinal = totalConDescuento + costoEnvioAplicado;
+
+            return {
+                subtotal, aplicaCupon, montoCupon,
+                montoDescuento, aplicaDescuento,
+                esEnvio, envioGratis, costoEnvioAplicado, totalFinal
+            };
+        }
+
+        function renderizarCarrito() {
+            const carrito = obtenerCarrito();
+            const cont = document.getElementById('listaCarrito');
+            const badge = document.getElementById('contadorCarrito');
+            const badgeMovil = document.getElementById('contadorCarritoMovil');
+            const totalEl = document.getElementById('totalCarrito');
+            const datosBox = document.getElementById('datosClienteCarrito');
+            const filaSubtotal = document.getElementById('filaSubtotal');
+            const filaCupon = document.getElementById('filaDescuentoCupon');
+            const filaDescuento = document.getElementById('filaDescuentoTransf');
+            const filaEnvio = document.getElementById('filaEnvio');
+            const boxAlias = document.getElementById('boxAlias');
+            const boxProgreso = document.getElementById('boxProgresoEnvio');
+
+            const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+            const {
+                subtotal, aplicaCupon, montoCupon,
+                montoDescuento, aplicaDescuento,
+                esEnvio, envioGratis, costoEnvioAplicado, totalFinal
+            } = calcularTotales(carrito);
+            const pago = document.getElementById('clientePago')?.value || 'Transferencia';
+
+            badge.textContent = totalUnidades;
+            if (badgeMovil) badgeMovil.textContent = totalUnidades;
+            totalEl.textContent = formatearPrecio(totalFinal);
+
+            if (carrito.length > 0 && pago === 'Transferencia' && ALIAS_TRANSFERENCIA) {
+                document.getElementById('textoAlias').textContent = ALIAS_TRANSFERENCIA;
+                document.getElementById('textoTitular').textContent = TITULAR_CUENTA ? `Titular: ${TITULAR_CUENTA}` : '';
+                boxAlias.classList.remove('hidden');
+            } else {
+                boxAlias.classList.add('hidden');
+            }
+
+            if (carrito.length > 0 && ENVIO_GRATIS_DESDE > 0) {
+                const porcentaje = Math.min(100, Math.round((subtotal / ENVIO_GRATIS_DESDE) * 100));
+                document.getElementById('barraProgresoEnvio').style.width = porcentaje + '%';
+                if (subtotal >= ENVIO_GRATIS_DESDE) {
+                    document.getElementById('textoProgresoEnvio').innerHTML =
+                        '<span class="text-emerald-700 font-bold">¡Tenés envío GRATIS en este pedido!</span>';
+                } else {
+                    const falta = ENVIO_GRATIS_DESDE - subtotal;
+                    document.getElementById('textoProgresoEnvio').textContent =
+                        `Te faltan ${formatearPrecio(falta)} para tener envío gratis`;
+                }
+                boxProgreso.classList.remove('hidden');
+            } else {
+                boxProgreso.classList.add('hidden');
+            }
+
+            const mostrarDesglose = aplicaCupon || aplicaDescuento || costoEnvioAplicado > 0 || envioGratis;
+            if (mostrarDesglose) {
+                document.getElementById('subtotalCarrito').textContent = formatearPrecio(subtotal);
+                filaSubtotal.classList.remove('hidden');
+            } else {
+                filaSubtotal.classList.add('hidden');
+            }
+
+            if (aplicaCupon) {
+                document.getElementById('etiquetaCuponCarrito').textContent = `Cupón ${cuponAplicado.codigo} (${cuponAplicado.descuento}% OFF)`;
+                document.getElementById('descuentoCuponCarrito').textContent = '-' + formatearPrecio(montoCupon);
+                filaCupon.classList.remove('hidden');
+            } else {
+                filaCupon.classList.add('hidden');
+            }
+
+            if (aplicaDescuento) {
+                document.getElementById('descuentoTransfCarrito').textContent = '-' + formatearPrecio(montoDescuento);
+                filaDescuento.classList.remove('hidden');
+            } else {
+                filaDescuento.classList.add('hidden');
+            }
+
+            if (esEnvio && (COSTO_ENVIO > 0 || envioGratis)) {
+                const elEnvio = document.getElementById('costoEnvioCarrito');
+                if (envioGratis) {
+                    elEnvio.textContent = 'GRATIS';
+                    elEnvio.className = 'text-emerald-700 font-extrabold';
+                } else {
+                    elEnvio.textContent = formatearPrecio(costoEnvioAplicado);
+                    elEnvio.className = 'text-[#1C1B19] font-bold';
+                }
+                filaEnvio.classList.remove('hidden');
+            } else {
+                filaEnvio.classList.add('hidden');
+            }
+
+            if (carrito.length === 0) {
+                datosBox.classList.add('hidden');
+                cont.innerHTML = `
+                    <div class="text-center py-16 text-[#8C8476]">
+                        <p class="font-semibold text-[#1C1B19]">Tu carrito está vacío</p>
+                        <p class="text-xs mt-1">Elegí una prenda y su talle para sumarla al pedido.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            datosBox.classList.remove('hidden');
+            cont.innerHTML = carrito.map((item, idx) => `
+                <div class="flex gap-3 items-center bg-white border border-[#E3DCCF] rounded-2xl p-3">
+                    ${item.imagen
+                        ? `<img src="${item.imagen}" alt="" class="w-16 h-20 object-cover rounded-xl bg-[#EFECE4] shrink-0">`
+                        : `<div class="w-16 h-20 rounded-xl bg-[#EFECE4] shrink-0 flex items-center justify-center text-[10px] text-[#8C8476]">Sin foto</div>`
+                    }
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-sm text-[#1C1B19] truncate">${item.nombre}</p>
+                        <p class="text-xs text-[#6E675C]">Talle: <strong class="text-[#1C1B19]">${item.talle}</strong></p>
+                        <p class="text-sm font-extrabold mt-1">${formatearPrecio(item.precio * item.cantidad)}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <button type="button" onclick="cambiarCantidad(${idx}, -1)" class="w-6 h-6 rounded-full border border-[#D8CFC0] bg-[#F7F3EB] text-xs font-bold hover:border-[#1C1B19]">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.cantidad}</span>
+                            <button type="button" onclick="cambiarCantidad(${idx}, 1)" class="w-6 h-6 rounded-full border border-[#D8CFC0] bg-[#F7F3EB] text-xs font-bold hover:border-[#1C1B19]">+</button>
+                            <button type="button" onclick="eliminarDelCarrito(${idx})" class="ml-auto text-xs text-[#8C8476] hover:text-red-600">Quitar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function enviarPedidoWhatsApp() {
+            const carrito = obtenerCarrito();
+            if (carrito.length === 0) {
+                alert('Primero agregá al menos una prenda al carrito.');
+                return;
+            }
+
+            const nombreInput = document.getElementById('clienteNombre');
+            const errorNombre = document.getElementById('errorNombre');
+            const nombre = nombreInput.value.trim();
+
+            if (!nombre) {
+                errorNombre.classList.remove('hidden');
+                nombreInput.classList.remove('border-[#D8CFC0]');
+                nombreInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                nombreInput.focus();
+                return;
+            }
+
+            const entrega = document.getElementById('clienteEntrega').value;
+            const direccionInput = document.getElementById('clienteDireccion');
+            const errorDireccion = document.getElementById('errorDireccion');
+            const direccion = direccionInput.value.trim();
+
+            if (entrega === 'Envío a domicilio' && !direccion) {
+                errorDireccion.classList.remove('hidden');
+                direccionInput.classList.remove('border-[#D8CFC0]');
+                direccionInput.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+                direccionInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btnEnviarWhatsApp');
+            const pago = document.getElementById('clientePago').value;
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+            const entregaParaAdmin = entrega === 'Envío a domicilio' ? `Envío: ${direccion}` : entrega;
+
+            btn.disabled = true;
+            btn.textContent = 'Registrando pedido...';
+
+            const pestañaWA = window.open('', '_blank');
+            let pedidoId = null;
+
+            try {
+                const resp = await fetch(URL_CREAR_PEDIDO, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        nombre: nombre,
+                        entrega: entregaParaAdmin,
+                        pago: pago,
+                        cupon: cuponAplicado ? cuponAplicado.codigo : '',
+                        items: carrito
+                    })
+                });
+                const data = await resp.json();
+                if (data.ok) pedidoId = data.pedido_id;
+            } catch (e) {
+                console.error('Error al guardar pedido:', e);
+            }
+
+            const {
+                subtotal, aplicaCupon, montoCupon,
+                montoDescuento, aplicaDescuento,
+                esEnvio, envioGratis, costoEnvioAplicado, totalFinal
+            } = calcularTotales(carrito);
+            let encabezado = pedidoId
+                ? `Hola Lucas Olaz! Quiero confirmar mi Pedido #${pedidoId}:`
+                : 'Hola Lucas Olaz! Quiero hacer el siguiente pedido:';
+            let lineas = [encabezado, ''];
+
+            lineas.push(`Cliente: ${nombre}`);
+            lineas.push(`Entrega: ${entrega}`);
+            if (entrega === 'Envío a domicilio') lineas.push(`Dirección: ${direccion}`);
+            lineas.push(`Medio de pago: ${pago}`);
+            if (aplicaCupon) lineas.push(`Cupón: ${cuponAplicado.codigo}`);
+            lineas.push('');
+
+            carrito.forEach(item => {
+                const sub = item.precio * item.cantidad;
+                lineas.push(`• ${item.cantidad}x ${item.nombre} (Talle: ${item.talle}) - ${formatearPrecio(sub)}`);
+            });
+
+            lineas.push('');
+            if (aplicaCupon || aplicaDescuento || costoEnvioAplicado > 0 || envioGratis) {
+                lineas.push(`Subtotal: ${formatearPrecio(subtotal)}`);
+            }
+            if (aplicaCupon) {
+                lineas.push(`Cupón ${cuponAplicado.codigo} (${cuponAplicado.descuento}% OFF): -${formatearPrecio(montoCupon)}`);
+            }
+            if (aplicaDescuento) {
+                lineas.push(`Descuento transferencia (${DESCUENTO_TRANSFERENCIA}% OFF): -${formatearPrecio(montoDescuento)}`);
+            }
+            if (esEnvio && (COSTO_ENVIO > 0 || envioGratis)) {
+                lineas.push(`Envío a domicilio: ${envioGratis ? 'GRATIS' : formatearPrecio(costoEnvioAplicado)}`);
+            }
+            lineas.push(`Total final: ${formatearPrecio(totalFinal)}`);
+
+            if (pedidoId) {
+                lineas.push('');
+                lineas.push(`Seguimiento online: ${window.location.origin}{% url 'seguimiento_pedido' %}?pedido=${pedidoId}&nombre=${encodeURIComponent(nombre)}`);
+            }
+
+            const url = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(lineas.join('\n'))}`;
+
+            if (pestañaWA) pestañaWA.location.href = url;
+            else window.location.href = url;
+
+            nombreInput.value = '';
+            direccionInput.value = '';
+            document.getElementById('clienteEntrega').value = 'Retiro en local';
+            toggleDireccion();
+            quitarCupon();
+            guardarCarrito([]);
+            cerrarCarrito();
+            btn.disabled = false;
+            btn.textContent = 'Enviar pedido por WhatsApp';
+        }
+
+        renderizarCarrito();
+        renderizarFavoritos();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

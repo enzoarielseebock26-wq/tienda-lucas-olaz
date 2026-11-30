@@ -1,0 +1,303 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if dash %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .lo-dash { margin-bottom: 28px; font-family: inherit; }
+    .lo-kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+    .lo-card {
+        background: var(--body-bg);
+        border: 1px solid var(--hairline-color);
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .lo-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .lo-kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.65; font-weight: 700; }
+    .lo-kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; line-height: 1.1; }
+    .lo-kpi-link { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: 700; text-decoration: none; }
+
+    .lo-grid-main {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    @media (max-width: 960px) { .lo-grid-main { grid-template-columns: 1fr; } }
+
+    .lo-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+    }
+    .lo-panel-title { font-size: 14px; font-weight: 800; margin: 0; }
+    .lo-tabs { display: flex; gap: 6px; }
+    .lo-tab {
+        border: 1px solid var(--hairline-color);
+        background: var(--darkened-bg);
+        color: var(--body-fg);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+    }
+    .lo-tab.activo {
+        background: #10b981;
+        border-color: #10b981;
+        color: #fff;
+    }
+
+    .lo-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .lo-table th {
+        text-align: left;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        opacity: 0.6;
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--hairline-color);
+    }
+    .lo-table td { padding: 9px 6px; border-bottom: 1px solid var(--hairline-color); vertical-align: middle; }
+    .lo-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .lo-PENDIENTE { background: #fef3c7; color: #92400e; }
+    .lo-PAGADO { background: #d1fae5; color: #065f46; }
+    .lo-ENTREGADO { background: #dbeafe; color: #1e40af; }
+    .lo-CANCELADO { background: #fee2e2; color: #991b1b; }
+
+    .lo-btn-mini {
+        background: #171717;
+        color: #fff !important;
+        padding: 4px 9px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .lo-stock-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--hairline-color);
+        font-size: 12px;
+    }
+    .lo-stock-item:last-child { border-bottom: none; }
+    .lo-quick-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .lo-quick-btn {
+        background: var(--darkened-bg);
+        border: 1px solid var(--hairline-color);
+        color: var(--body-fg) !important;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .lo-quick-btn:hover { border-color: #10b981; }
+</style>
+
+<div class="lo-dash">
+    <!-- accesos rapidos -->
+    <div class="lo-quick-bar">
+        <a href="/admin/productos/producto/add/" class="lo-quick-btn">+ Nueva prenda</a>
+        <a href="/admin/productos/pedido/?estado__exact=PENDIENTE" class="lo-quick-btn">Ver pedidos pendientes ({{ dash.pendientes_count }})</a>
+        <a href="/admin/productos/cupon/add/" class="lo-quick-btn">+ Crear cupón</a>
+        <a href="/admin/productos/configuraciontienda/" class="lo-quick-btn">Configuración de tienda</a>
+        <a href="/" target="_blank" class="lo-quick-btn">Abrir tienda ↗</a>
+    </div>
+
+    <!-- tarjetas metricas -->
+    <div class="lo-kpis">
+        <div class="lo-card">
+            <div class="lo-kpi-label">Cobrado hoy</div>
+            <div class="lo-kpi-val" style="color:#10b981;">${{ dash.ventas_hoy }}</div>
+            <a href="/admin/productos/pedido/" class="lo-kpi-link">Ver movimientos →</a>
+        </div>
+        <div class="lo-card">
+            <div class="lo-kpi-label">Cobrado este mes</div>
+            <div class="lo-kpi-val">${{ dash.ventas_mes }}</div>
+            <a href="/admin/productos/pedido/?estado__exact=PAGADO" class="lo-kpi-link">Ver pagados →</a>
+        </div>
+        <div class="lo-card">
+            <div class="lo-kpi-label">Pedidos pendientes</div>
+            <div class="lo-kpi-val" style="color:#f59e0b;">{{ dash.pendientes_count }}</div>
+            <a href="/admin/productos/pedido/?estado__exact=PENDIENTE" class="lo-kpi-link">Gestionar pendientes →</a>
+        </div>
+        <div class="lo-card">
+            <div class="lo-kpi-label">Prendas activas</div>
+            <div class="lo-kpi-val">{{ dash.productos_activos }}</div>
+            <a href="/admin/productos/producto/" class="lo-kpi-link">Administrar catálogo →</a>
+        </div>
+    </div>
+
+    <!-- grafico + alertas de stock -->
+    <div class="lo-grid-main">
+        <div class="lo-card">
+            <div class="lo-panel-head">
+                <h3 class="lo-panel-title">Actividad de los últimos 7 días</h3>
+                <div class="lo-tabs">
+                    <button type="button" class="lo-tab activo" id="btnChartMontos" onclick="cambiarGrafico('montos')">Ingresos ($)</button>
+                    <button type="button" class="lo-tab" id="btnChartCant" onclick="cambiarGrafico('cantidades')">Pedidos (#)</button>
+                </div>
+            </div>
+            <div style="height: 220px;">
+                <canvas id="graficoVentas"></canvas>
+            </div>
+        </div>
+
+        <div class="lo-card">
+            <div class="lo-panel-head">
+                <h3 class="lo-panel-title">Alertas de stock bajo</h3>
+                <a href="/admin/productos/producto/?o=6" style="font-size:11px;font-weight:700;">Ver todo</a>
+            </div>
+            {% if dash.stock_bajo %}
+                {% for prod in dash.stock_bajo %}
+                    <div class="lo-stock-item">
+                        <div>
+                            <a href="/admin/productos/producto/{{ prod.pk }}/change/" style="font-weight:700;text-decoration:none;">
+                                {{ prod.nombre }}
+                            </a>
+                            <div style="font-size:11px;opacity:0.65;">{{ prod.talles|default:"Sin talles" }}</div>
+                        </div>
+                        {% if prod.stock == 0 %}
+                            <span class="lo-badge lo-CANCELADO">Agotado</span>
+                        {% else %}
+                            <span class="lo-badge lo-PENDIENTE">Quedan {{ prod.stock }}</span>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="font-size:12px;opacity:0.65;margin-top:20px;">Todo el catálogo tiene buen stock.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ultimos pedidos filtrables en vivo -->
+    <div class="lo-card">
+        <div class="lo-panel-head">
+            <h3 class="lo-panel-title">Últimos pedidos</h3>
+            <div class="lo-tabs">
+                <button type="button" class="lo-tab activo" onclick="filtrarPedidos('TODOS', this)">Todos</button>
+                <button type="button" class="lo-tab" onclick="filtrarPedidos('PENDIENTE', this)">Pendientes</button>
+                <button type="button" class="lo-tab" onclick="filtrarPedidos('PAGADO', this)">Pagados</button>
+            </div>
+        </div>
+
+        {% if dash.ultimos_pedidos %}
+            <div style="overflow-x:auto;">
+                <table class="lo-table" id="tablaUltimosPedidos">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Prendas</th>
+                            <th>Pago</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in dash.ultimos_pedidos %}
+                            <tr data-estado="{{ p.estado }}">
+                                <td><strong>#{{ p.pk }}</strong></td>
+                                <td>{{ p.cliente_nombre }}</td>
+                                <td>
+                                    {% for it in p.items.all %}
+                                        <div>{{ it.cantidad }}x {{ it.nombre_producto }} ({{ it.talle }})</div>
+                                    {% endfor %}
+                                </td>
+                                <td>{{ p.medio_pago }}</td>
+                                <td><strong>${{ p.total_formateado }}</strong></td>
+                                <td><span class="lo-badge lo-{{ p.estado }}">{{ p.get_estado_display }}</span></td>
+                                <td style="display:flex;gap:6px;align-items:center;">
+                                    <a href="/admin/productos/pedido/{{ p.pk }}/change/" class="lo-btn-mini" style="background:#525252;">Editar</a>
+                                    <a href="/comprobante/{{ p.pk }}/" target="_blank" class="lo-btn-mini">PDF</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="font-size:12px;opacity:0.65;">Todavía no hay pedidos registrados.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const chartLabels = {{ dash.chart_labels|safe }};
+    const chartMontos = {{ dash.chart_montos|safe }};
+    const chartCantidades = {{ dash.chart_cantidades|safe }};
+
+    const ctx = document.getElementById('graficoVentas').getContext('2d');
+    let grafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Ingresos cobrados ($)',
+                data: chartMontos,
+                backgroundColor: '#10b981',
+                borderRadius: 8,
+                maxBarThickness: 36
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,0.12)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    function cambiarGrafico(tipo) {
+        document.getElementById('btnChartMontos').classList.toggle('activo', tipo === 'montos');
+        document.getElementById('btnChartCant').classList.toggle('activo', tipo === 'cantidades');
+        if (tipo === 'montos') {
+            grafico.data.datasets[0].label = 'Ingresos cobrados ($)';
+            grafico.data.datasets[0].data = chartMontos;
+            grafico.data.datasets[0].backgroundColor = '#10b981';
+        } else {
+            grafico.data.datasets[0].label = 'Cantidad de pedidos';
+            grafico.data.datasets[0].data = chartCantidades;
+            grafico.data.datasets[0].backgroundColor = '#171717';
+        }
+        grafico.update();
+    }
+
+    function filtrarPedidos(estado, btn) {
+        btn.parentElement.querySelectorAll('.lo-tab').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+        document.querySelectorAll('#tablaUltimosPedidos tbody tr').forEach(fila => {
+            fila.style.display = (estado === 'TODOS' || fila.dataset.estado === estado) ? '' : 'none';
+        });
+    }
+</script>
+{% endif %}
+
+{{ block.super }}
+{% endblock %}
