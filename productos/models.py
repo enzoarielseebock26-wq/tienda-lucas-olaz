@@ -4,12 +4,16 @@ from django.core.validators import MaxValueValidator
 from django.utils import timezone
 
 class Producto(models.Model):
-    CATEGORIAS = [
-        ('REMERAS', 'Remeras'),
-        ('PANTALONES', 'Pantalones'),
-        ('BUZOS', 'Buzos y Camperas'),
-        ('VESTIDOS', 'Vestidos'),
-        ('ACCESORIOS', 'Accesorios'),
+  CATEGORIAS = [
+        ('FEMENINA', 'Indumentaria Femenina'),
+        ('VESTIDOS', 'Vestidos y Monos'),
+        ('TOPS', 'Tops, Blusas y Remeras'),
+        ('SASTRERIA', 'Blazers y Sastrería'),
+        ('PANTALONES', 'Pantalones, Jeans y Polleras'),
+        ('BUZOS', 'Buzos, Sweaters y Camperas'),
+        ('UNISEX', 'Básicos Unisex'),
+        ('VINTAGE', 'Selección Vintage ✦'),
+        ('ACCESORIOS', 'Accesorios y Carteras'),
     ]
 
     nombre = models.CharField(max_length=150)
