@@ -63,7 +63,7 @@ class ProductoAdmin(admin.ModelAdmin):
     list_display = ('nombre', 'categoria', 'precio', 'descuento', 'talles', 'stock', 'destacado', 'activo')
     list_filter = ('categoria', 'destacado', 'activo')
     search_fields = ('nombre', 'descripcion')
-    list_editable = ('precio', 'descuento', 'stock', 'destacado', 'activo')
+    list_editable = ('categoria', 'precio', 'descuento', 'stock', 'destacado', 'activo')
     inlines = [TalleProductoInline, ImagenProductoInline]
 
     def save_related(self, request, form, formsets, change):

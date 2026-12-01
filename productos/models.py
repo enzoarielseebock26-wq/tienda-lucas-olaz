@@ -3,8 +3,9 @@ from django.db import models
 from django.core.validators import MaxValueValidator
 from django.utils import timezone
 
+
 class Producto(models.Model):
-  CATEGORIAS = [
+    CATEGORIAS = [
         ('FEMENINA', 'Indumentaria Femenina'),
         ('VESTIDOS', 'Vestidos y Monos'),
         ('TOPS', 'Tops, Blusas y Remeras'),
@@ -17,7 +18,7 @@ class Producto(models.Model):
     ]
 
     nombre = models.CharField(max_length=150)
-    categoria = models.CharField(max_length=20, choices=CATEGORIAS, default='REMERAS')
+    categoria = models.CharField(max_length=20, choices=CATEGORIAS, default='FEMENINA')
     descripcion = models.TextField(blank=True)
     precio = models.DecimalField(
         max_digits=10,

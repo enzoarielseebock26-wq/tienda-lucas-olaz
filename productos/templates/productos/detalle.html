@@ -1,53 +1,59 @@
 {% extends 'productos/base.html' %}
 {% load tienda_extras %}
 
-{% block title %}{{ prenda.nombre }} | Lucas Olaz{% endblock %}
+{% block title %}{{ prenda.nombre }} | ATELIER & VINTAGE{% endblock %}
 
 {% block extra_head %}
     <meta property="og:type" content="product">
-    <meta property="og:title" content="{{ prenda.nombre }} — ${{ prenda.precio_final_formateado }} | Lucas Olaz">
-    <meta property="og:description" content="{{ prenda.descripcion|default:'Disponible en Lucas Olaz. Elegí tu talle y pedí por WhatsApp.'|truncatechars:140 }}">
+    <meta property="og:title" content="{{ prenda.nombre }} — ${{ prenda.precio_final_formateado }} | ATELIER & VINTAGE">
+    <meta property="og:description" content="{{ prenda.descripcion|default:'Pieza seleccionada en Atelier & Vintage. Elegí tu talle y pedí por WhatsApp.'|truncatechars:140 }}">
     {% if prenda.imagen %}
-        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ prenda.imagen.url }}">
+        <meta property="og:image" content="{% if 'http' in prenda.imagen.url %}{{ prenda.imagen.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ prenda.imagen.url }}{% endif %}">
     {% elif prenda.imagenes.first %}
-        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ prenda.imagenes.first.imagen.url }}">
+        <meta property="og:image" content="{% if 'http' in prenda.imagenes.first.imagen.url %}{{ prenda.imagenes.first.imagen.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ prenda.imagenes.first.imagen.url }}{% endif %}">
     {% endif %}
 {% endblock %}
 
 {% block content %}
 <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-1">
     <div class="flex items-center justify-between mb-6">
-        <a href="{% url 'catalogo' %}" class="inline-flex items-center text-xs font-semibold text-neutral-500 hover:text-neutral-900">
-            ← Volver al catálogo
+        <a href="{% url 'catalogo' %}" class="inline-flex items-center text-xs font-semibold text-[#6E675C] hover:text-[#1C1B19] transition">
+            ← Volver a la colección
         </a>
         <div class="flex items-center gap-2">
-            <!-- boton favoritos detalle -->
             <button type="button"
                     data-fav-id="{{ prenda.pk }}"
                     onclick="toggleFavorito(event, {id: {{ prenda.pk }}, nombre: '{{ prenda.nombre|escapejs }}', precio: '{{ prenda.precio_final_formateado|escapejs }}', imagen: '{% if prenda.imagen %}{{ prenda.imagen.url|escapejs }}{% elif prenda.imagenes.first %}{{ prenda.imagenes.first.imagen.url|escapejs }}{% endif %}', url: '{% url 'detalle_producto' prenda.pk %}'})"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 bg-white border border-neutral-200 hover:border-neutral-900 px-3.5 py-1.5 rounded-full transition">
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3D3A34] bg-white border border-[#D8CFC0] hover:border-[#1C1B19] px-3.5 py-1.5 rounded-full transition">
                 <span class="icono-corazon text-sm leading-none">♡</span>
                 <span>Guardar</span>
             </button>
             <button type="button" onclick="compartirPrenda()" id="btnCompartir"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-900 bg-white border border-neutral-200 hover:border-neutral-900 px-3.5 py-1.5 rounded-full transition">
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3D3A34] bg-white border border-[#D8CFC0] hover:border-[#1C1B19] px-3.5 py-1.5 rounded-full transition">
                 Compartir prenda
             </button>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200 shadow-sm">
-        <!-- galeria de fotos -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white p-6 sm:p-8 rounded-3xl border border-[#E3DCCF] shadow-2xs">
+        <!-- galería de fotos -->
         <div class="space-y-3">
-            <div onclick="abrirZoom()" class="relative group aspect-[4/5] bg-neutral-100 rounded-2xl overflow-hidden cursor-zoom-in">
+            <div onclick="abrirZoom()" class="relative group aspect-[4/5] bg-[#EFECE4] rounded-2xl overflow-hidden cursor-zoom-in">
                 {% if prenda.imagen %}
                     <img id="imagenPrincipal" src="{{ prenda.imagen.url }}" alt="{{ prenda.nombre }}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]">
                 {% elif prenda.imagenes.first %}
                     <img id="imagenPrincipal" src="{{ prenda.imagenes.first.imagen.url }}" alt="{{ prenda.nombre }}" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]">
                 {% else %}
-                    <div class="w-full h-full flex items-center justify-center text-neutral-400">Sin foto</div>
+                    <div class="w-full h-full flex items-center justify-center text-[#8C8476]">Sin foto</div>
                 {% endif %}
-                <span class="absolute bottom-3 right-3 bg-black/60 backdrop-blur text-white text-[11px] font-medium px-2.5 py-1 rounded-full opacity-80 group-hover:opacity-100 transition">
+
+                {% if prenda.stock == 1 %}
+                    <span class="absolute top-3 left-3 bg-[#9A4E2E] text-[#F7F3EB] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        ✦ Pieza única
+                    </span>
+                {% endif %}
+
+                <span class="absolute bottom-3 right-3 bg-[#1C1B19]/75 backdrop-blur-xs text-[#F7F3EB] text-[11px] font-medium px-3 py-1 rounded-full opacity-85 group-hover:opacity-100 transition">
                     Tocar para ampliar
                 </span>
             </div>
@@ -57,14 +63,14 @@
                     {% if prenda.imagen %}
                         <button type="button"
                                 onclick="cambiarFoto(this, '{{ prenda.imagen.url|escapejs }}')"
-                                class="btn-miniatura aspect-square rounded-xl overflow-hidden border-2 border-neutral-900 ring-2 ring-neutral-900/20 bg-neutral-100 transition">
+                                class="btn-miniatura aspect-square rounded-xl overflow-hidden border-2 border-[#1C1B19] ring-2 ring-[#1C1B19]/15 bg-[#EFECE4] transition">
                             <img src="{{ prenda.imagen.url }}" alt="{{ prenda.nombre }}" class="w-full h-full object-cover">
                         </button>
                     {% endif %}
                     {% for img in prenda.imagenes.all %}
                         <button type="button"
                                 onclick="cambiarFoto(this, '{{ img.imagen.url|escapejs }}')"
-                                class="btn-miniatura aspect-square rounded-xl overflow-hidden border-2 {% if not prenda.imagen and forloop.first %}border-neutral-900 ring-2 ring-neutral-900/20{% else %}border-neutral-200 hover:border-neutral-500{% endif %} bg-neutral-100 transition">
+                                class="btn-miniatura aspect-square rounded-xl overflow-hidden border-2 {% if not prenda.imagen and forloop.first %}border-[#1C1B19] ring-2 ring-[#1C1B19]/15{% else %}border-[#E3DCCF] hover:border-[#8C8476]{% endif %} bg-[#EFECE4] transition">
                             <img src="{{ img.imagen.url }}" alt="{{ prenda.nombre }}" class="w-full h-full object-cover">
                         </button>
                     {% endfor %}
@@ -72,59 +78,70 @@
             {% endif %}
         </div>
 
-        <!-- info y talles -->
+        <!-- información editorial y selección de talle -->
         <div class="flex flex-col">
-            <span class="text-xs font-bold uppercase tracking-widest text-neutral-400">
-                {{ prenda.get_categoria_display }}
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 mt-1">
+            <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#B56A48]">
+                    {{ prenda.get_categoria_display }}
+                </span>
+                {% if prenda.categoria == 'VINTAGE' %}
+                    <span class="text-[10px] font-bold uppercase tracking-wider bg-[#EFECE4] text-[#9A4E2E] px-2.5 py-0.5 rounded-full">
+                        Curaduría Vintage
+                    </span>
+                {% endif %}
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1B19] mt-1 leading-tight">
                 {{ prenda.nombre }}
             </h1>
 
             <div class="mt-4 flex items-baseline gap-3 flex-wrap">
                 {% if prenda.descuento > 0 %}
-                    <span class="text-3xl font-extrabold text-emerald-700">${{ prenda.precio_final_formateado }}</span>
-                    <span class="text-lg text-neutral-400 line-through">${{ prenda.precio_formateado }}</span>
-                    <span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase px-2.5 py-1 rounded-full">
+                    <span class="text-3xl font-extrabold text-[#B56A48]">${{ prenda.precio_final_formateado }}</span>
+                    <span class="text-lg text-[#8C8476] line-through">${{ prenda.precio_formateado }}</span>
+                    <span class="bg-[#B56A48]/15 text-[#9A4E2E] text-xs font-extrabold uppercase px-2.5 py-1 rounded-full">
                         {{ prenda.descuento }}% OFF
                     </span>
                 {% else %}
-                    <span class="text-3xl font-extrabold text-neutral-900">${{ prenda.precio_formateado }}</span>
+                    <span class="text-3xl font-extrabold text-[#1C1B19]">${{ prenda.precio_formateado }}</span>
                 {% endif %}
             </div>
 
-      <!-- info cuotas, transferencia y envio -->
-            <div class="mt-4 bg-neutral-50 border border-neutral-200 rounded-2xl p-3.5 space-y-1.5 text-xs text-neutral-700">
+            <!-- beneficios de pago y envío -->
+            <div class="mt-4 bg-[#F7F3EB] border border-[#E3DCCF] rounded-2xl p-4 space-y-1.5 text-xs text-[#3D3A34]">
                 {% if config.cuotas_sin_interes > 1 %}
                     <p>
-                        <strong class="text-neutral-900">Hasta {{ config.cuotas_sin_interes }} cuotas sin interés</strong> de
-                        <span class="font-extrabold text-neutral-900">${{ prenda.precio_final|cuota:config.cuotas_sin_interes }}</span>
+                        <strong class="text-[#1C1B19]">Hasta {{ config.cuotas_sin_interes }} cuotas sin interés</strong> de
+                        <span class="font-extrabold text-[#1C1B19]">${{ prenda.precio_final|cuota:config.cuotas_sin_interes }}</span>
                     </p>
                 {% endif %}
                 {% if config.descuento_transferencia > 0 %}
                     <p>
-                        <strong class="text-emerald-700">{{ config.descuento_transferencia }}% OFF por transferencia:</strong>
-                        <span id="precioTransferencia" class="font-extrabold text-neutral-900"></span>
+                        <strong class="text-[#9A4E2E]">{{ config.descuento_transferencia }}% OFF por transferencia:</strong>
+                        <span id="precioTransferencia" class="font-extrabold text-[#1C1B19]"></span>
                     </p>
                 {% endif %}
-                <p class="text-neutral-500">Retiro en local sin cargo · Envíos a todo el país.</p>
+                <p class="text-[#6E675C]">Prenda verificada · Retiro en showroom sin cargo o envíos a todo el país.</p>
             </div>
 
             {% if prenda.descripcion %}
-                <p class="text-sm text-neutral-600 mt-5 leading-relaxed whitespace-pre-line">
-                    {{ prenda.descripcion }}
-                </p>
+                <div class="mt-5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-[#8C8476] mb-1">Detalles y medidas</p>
+                    <p class="text-sm text-[#3D3A34] leading-relaxed whitespace-pre-line">
+                        {{ prenda.descripcion }}
+                    </p>
+                </div>
             {% endif %}
 
-            <!-- selector de talles con bloqueo por stock -->
+            <!-- selector de talles -->
             <div class="mt-7">
                 <div class="flex items-center justify-between mb-3">
-                    <label class="text-xs font-bold uppercase tracking-wider text-neutral-700">
-                        Elegí tu talle
+                    <label class="text-xs font-bold uppercase tracking-wider text-[#3D3A34]">
+                        Elegí tu talle / medida
                     </label>
                     <button type="button" onclick="abrirGuiaTalles()"
-                            class="text-xs font-semibold text-neutral-500 underline hover:text-neutral-900 transition">
-                        Ver tabla de talles
+                            class="text-xs font-semibold text-[#B56A48] underline hover:text-[#1C1B19] transition">
+                        Ver tabla de medidas
                     </button>
                 </div>
 
@@ -133,12 +150,12 @@
                         {% if t.stock > 0 %}
                             <button type="button"
                                     onclick="seleccionarTalle(this, '{{ t.nombre|escapejs }}', {{ t.stock }})"
-                                    class="btn-talle min-w-[48px] px-4 py-2.5 rounded-xl border border-neutral-300 text-sm font-bold text-neutral-800 hover:border-neutral-900 transition">
+                                    class="btn-talle min-w-[48px] px-4 py-2.5 rounded-xl border border-[#D8CFC0] bg-[#F7F3EB] text-sm font-bold text-[#1C1B19] hover:border-[#1C1B19] transition">
                                 {{ t.nombre }}
                             </button>
                         {% else %}
                             <button type="button" disabled title="Sin stock"
-                                    class="min-w-[48px] px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-100 text-sm font-bold text-neutral-400 line-through opacity-60 cursor-not-allowed">
+                                    class="min-w-[48px] px-4 py-2.5 rounded-xl border border-[#E3DCCF] bg-[#EFECE4] text-sm font-bold text-[#B5ADA0] line-through opacity-70 cursor-not-allowed">
                                 {{ t.nombre }}
                             </button>
                         {% endif %}
@@ -146,12 +163,12 @@
                         {% if prenda.stock > 0 %}
                             <button type="button"
                                     onclick="seleccionarTalle(this, 'Único', {{ prenda.stock }})"
-                                    class="btn-talle px-4 py-2.5 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-sm font-bold">
+                                    class="btn-talle px-4 py-2.5 rounded-xl border border-[#1C1B19] bg-[#1C1B19] text-[#F7F3EB] text-sm font-bold">
                                 Único
                             </button>
                         {% else %}
                             <button type="button" disabled
-                                    class="px-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-100 text-sm font-bold text-neutral-400 line-through opacity-60 cursor-not-allowed">
+                                    class="px-4 py-2.5 rounded-xl border border-[#E3DCCF] bg-[#EFECE4] text-sm font-bold text-[#B5ADA0] line-through opacity-70 cursor-not-allowed">
                                 Único
                             </button>
                         {% endif %}
@@ -162,24 +179,26 @@
                 </p>
             </div>
 
-            <!-- cantidad y stock dinamico -->
+            <!-- cantidad y stock -->
             <div class="mt-6 flex items-center gap-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-neutral-700">Cantidad</span>
-                <div class="inline-flex items-center border border-neutral-300 rounded-full">
-                    <button type="button" onclick="ajustarCantidad(-1)" class="px-3.5 py-1.5 font-bold text-neutral-700 hover:text-black">-</button>
-                    <span id="cantidadDetalle" class="px-3 text-sm font-bold">1</span>
-                    <button type="button" onclick="ajustarCantidad(1)" class="px-3.5 py-1.5 font-bold text-neutral-700 hover:text-black">+</button>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#3D3A34]">Cantidad</span>
+                <div class="inline-flex items-center border border-[#D8CFC0] bg-[#F7F3EB] rounded-full">
+                    <button type="button" onclick="ajustarCantidad(-1)" class="px-3.5 py-1.5 font-bold text-[#3D3A34] hover:text-[#1C1B19]">-</button>
+                    <span id="cantidadDetalle" class="px-3 text-sm font-bold text-[#1C1B19]">1</span>
+                    <button type="button" onclick="ajustarCantidad(1)" class="px-3.5 py-1.5 font-bold text-[#3D3A34] hover:text-[#1C1B19]">+</button>
                 </div>
-                <span id="textoStock" class="text-xs text-neutral-500">
-                    {% if prenda.stock > 0 and prenda.stock <= 2 %}
-                        <strong class="text-amber-600">¡Últimas {{ prenda.stock }} disponibles!</strong>
+                <span id="textoStock" class="text-xs text-[#6E675C]">
+                    {% if prenda.stock == 1 %}
+                        <strong class="text-[#9A4E2E]">✦ Pieza única disponible</strong>
+                    {% elif prenda.stock > 1 and prenda.stock <= 2 %}
+                        <strong class="text-amber-700">¡Últimas {{ prenda.stock }} disponibles!</strong>
                     {% else %}
-                        Stock total: {{ prenda.stock }}
+                        Disponibles: {{ prenda.stock }}
                     {% endif %}
                 </span>
             </div>
 
-            <div class="mt-8 pt-6 border-t border-neutral-100">
+            <div class="mt-8 pt-6 border-t border-[#EFECE4]">
                 {% if prenda.stock > 0 %}
                     <button type="button"
                             id="btnAgregarDetalle"
@@ -188,14 +207,13 @@
                             data-precio="{{ prenda.precio_final }}"
                             data-imagen="{% if prenda.imagen %}{{ prenda.imagen.url }}{% elif prenda.imagenes.first %}{{ prenda.imagenes.first.imagen.url }}{% endif %}"
                             onclick="confirmarAgregar()"
-                            class="w-full bg-neutral-900 hover:bg-emerald-600 text-white font-bold text-sm py-4 rounded-full transition shadow-sm">
+                            class="w-full bg-[#1C1B19] hover:bg-[#B56A48] text-[#F7F3EB] font-bold text-sm py-4 rounded-full transition shadow-xs">
                         Agregar al carrito
                     </button>
                 {% else %}
-                    <!-- consultar reposicion por whatsapp -->
                     <button type="button" onclick="consultarReposicion()"
-                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-4 rounded-full transition shadow-sm">
-                        Sin stock — Consultar reposición por WhatsApp
+                            class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm py-4 rounded-full transition shadow-xs">
+                        Sin stock — Consultar piezas similares por WhatsApp
                     </button>
                 {% endif %}
             </div>
@@ -204,23 +222,24 @@
 
     {% if relacionados %}
         <section class="mt-14">
-            <h2 class="text-lg font-extrabold text-neutral-900 mb-5">También te puede gustar</h2>
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#B56A48]">Completá tu look</p>
+            <h2 class="font-editorial text-3xl font-bold text-[#1C1B19] mb-6">También te puede gustar</h2>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
                 {% for rel in relacionados %}
-                    <a href="{% url 'detalle_producto' rel.pk %}" class="group bg-white rounded-2xl border border-neutral-200 overflow-hidden hover:shadow-md transition">
-                        <div class="aspect-[4/5] bg-neutral-100 overflow-hidden">
+                    <a href="{% url 'detalle_producto' rel.pk %}" class="group bg-white rounded-2xl border border-[#E3DCCF] overflow-hidden hover:shadow-md transition">
+                        <div class="aspect-[4/5] bg-[#EFECE4] overflow-hidden">
                             {% if rel.imagen %}
                                 <img src="{{ rel.imagen.url }}" alt="{{ rel.nombre }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             {% endif %}
                         </div>
-                        <div class="p-3">
-                            <p class="font-bold text-sm text-neutral-900 truncate">{{ rel.nombre }}</p>
+                        <div class="p-3.5">
+                            <p class="font-bold text-sm text-[#1C1B19] truncate group-hover:text-[#B56A48] transition">{{ rel.nombre }}</p>
                             <div class="flex items-baseline gap-2 mt-1">
                                 {% if rel.descuento > 0 %}
-                                    <span class="text-sm font-extrabold text-emerald-700">${{ rel.precio_final_formateado }}</span>
-                                    <span class="text-xs text-neutral-400 line-through">${{ rel.precio_formateado }}</span>
+                                    <span class="text-sm font-extrabold text-[#B56A48]">${{ rel.precio_final_formateado }}</span>
+                                    <span class="text-xs text-[#8C8476] line-through">${{ rel.precio_formateado }}</span>
                                 {% else %}
-                                    <span class="text-sm font-extrabold text-neutral-700">${{ rel.precio_formateado }}</span>
+                                    <span class="text-sm font-extrabold text-[#1C1B19]">${{ rel.precio_formateado }}</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -231,37 +250,38 @@
     {% endif %}
 </main>
 
-<!-- cambiar medidas de la guia de talles -->
-<div id="modalGuiaTalles" onclick="cerrarGuiaTalles()" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
-        <div class="flex items-center justify-between pb-3 border-b border-neutral-200">
-            <h3 class="font-extrabold text-lg text-neutral-900">Guía de Talles</h3>
-            <button type="button" onclick="cerrarGuiaTalles()" class="text-neutral-400 hover:text-neutral-900 text-xl font-bold px-2">&times;</button>
+<!-- modal guía de talles -->
+<div id="modalGuiaTalles" onclick="cerrarGuiaTalles()" class="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#F7F3EB] border border-[#E3DCCF] rounded-3xl max-w-md w-full p-6 shadow-2xl">
+        <div class="flex items-center justify-between pb-3 border-b border-[#E3DCCF]">
+            <h3 class="font-editorial font-bold text-2xl text-[#1C1B19]">Guía de Talles y Medidas</h3>
+            <button type="button" onclick="cerrarGuiaTalles()" class="text-[#6E675C] hover:text-[#1C1B19] text-2xl font-bold px-2">&times;</button>
         </div>
 
-        <p class="text-xs text-neutral-500 mt-3">
-            Medidas aproximadas tomadas sobre una superficie plana (en centímetros). Compará con una prenda tuya que te quede cómoda.
+        <p class="text-xs text-[#5C5549] mt-3 leading-relaxed">
+            Medidas aproximadas tomadas sobre superficie plana (en centímetros). En <strong>prendas vintage</strong>, guiáte siempre por los centímetros indicados en la descripción.
         </p>
 
-        <table class="w-full text-sm text-left mt-4 border-collapse">
+        <table class="w-full text-xs sm:text-sm text-left mt-4 border-collapse bg-white rounded-2xl overflow-hidden">
             <thead>
-                <tr class="border-b border-neutral-200 text-xs uppercase text-neutral-500">
-                    <th class="py-2">Talle</th>
-                    <th class="py-2">Ancho (axila a axila)</th>
-                    <th class="py-2">Largo</th>
+                <tr class="border-b border-[#E3DCCF] text-[11px] uppercase tracking-wider text-[#6E675C] bg-[#EFECE4]">
+                    <th class="py-2.5 px-3">Talle</th>
+                    <th class="py-2.5 px-3">Busto / Pecho</th>
+                    <th class="py-2.5 px-3">Cintura</th>
+                    <th class="py-2.5 px-3">Largo</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-100 text-neutral-800 font-medium">
-                <tr><td class="py-2.5 font-bold">S</td><td class="py-2.5">49 cm</td><td class="py-2.5">68 cm</td></tr>
-                <tr><td class="py-2.5 font-bold">M</td><td class="py-2.5">52 cm</td><td class="py-2.5">71 cm</td></tr>
-                <tr><td class="py-2.5 font-bold">L</td><td class="py-2.5">55 cm</td><td class="py-2.5">74 cm</td></tr>
-                <tr><td class="py-2.5 font-bold">XL</td><td class="py-2.5">58 cm</td><td class="py-2.5">77 cm</td></tr>
-                <tr><td class="py-2.5 font-bold">XXL</td><td class="py-2.5">61 cm</td><td class="py-2.5">80 cm</td></tr>
+            <tbody class="divide-y divide-[#EFECE4] text-[#1C1B19] font-medium">
+                <tr><td class="py-2.5 px-3 font-bold">XS</td><td class="py-2.5 px-3">45 cm</td><td class="py-2.5 px-3">34 cm</td><td class="py-2.5 px-3">62 cm</td></tr>
+                <tr><td class="py-2.5 px-3 font-bold">S</td><td class="py-2.5 px-3">48 cm</td><td class="py-2.5 px-3">37 cm</td><td class="py-2.5 px-3">65 cm</td></tr>
+                <tr><td class="py-2.5 px-3 font-bold">M</td><td class="py-2.5 px-3">51 cm</td><td class="py-2.5 px-3">40 cm</td><td class="py-2.5 px-3">68 cm</td></tr>
+                <tr><td class="py-2.5 px-3 font-bold">L</td><td class="py-2.5 px-3">54 cm</td><td class="py-2.5 px-3">43 cm</td><td class="py-2.5 px-3">71 cm</td></tr>
+                <tr><td class="py-2.5 px-3 font-bold">XL / Oversize</td><td class="py-2.5 px-3">58 cm</td><td class="py-2.5 px-3">47 cm</td><td class="py-2.5 px-3">75 cm</td></tr>
             </tbody>
         </table>
 
-        <p class="text-[11px] text-neutral-400 mt-4">
-            ¿Dudás entre dos talles? Consultanos por WhatsApp y te asesoramos al instante.
+        <p class="text-[11px] text-[#6E675C] mt-4">
+            ¿Querés que te pasemos medidas exactas de hombro, sisa o tiro? Escribinos por WhatsApp.
         </p>
     </div>
 </div>
@@ -280,7 +300,6 @@
     let stockMax = Number('{{ prenda.stock }}') || 1;
     const precioBase = Number('{{ prenda.precio_final }}') || 0;
 
-    // calcular precio con descuento configurado
     const elTransf = document.getElementById('precioTransferencia');
     if (elTransf && precioBase > 0 && DESCUENTO_TRANSFERENCIA > 0) {
         const factor = (100 - DESCUENTO_TRANSFERENCIA) / 100;
@@ -289,15 +308,13 @@
 
     function cambiarFoto(btn, url) {
         const imgPrincipal = document.getElementById('imagenPrincipal');
-        if (imgPrincipal) {
-            imgPrincipal.src = url;
-        }
+        if (imgPrincipal) imgPrincipal.src = url;
         document.querySelectorAll('.btn-miniatura').forEach(b => {
-            b.classList.remove('border-neutral-900', 'ring-2', 'ring-neutral-900/20');
-            b.classList.add('border-neutral-200');
+            b.classList.remove('border-[#1C1B19]', 'ring-2', 'ring-[#1C1B19]/15');
+            b.classList.add('border-[#E3DCCF]');
         });
-        btn.classList.remove('border-neutral-200');
-        btn.classList.add('border-neutral-900', 'ring-2', 'ring-neutral-900/20');
+        btn.classList.remove('border-[#E3DCCF]');
+        btn.classList.add('border-[#1C1B19]', 'ring-2', 'ring-[#1C1B19]/15');
     }
 
     function abrirZoom() {
@@ -320,15 +337,15 @@
     }
 
     function consultarReposicion() {
-        const texto = `Hola Lucas Olaz! Vi que "{{ prenda.nombre|escapejs }}" está sin stock. ¿Sabés cuándo vuelve a entrar?`;
+        const texto = `Hola! Vi que "{{ prenda.nombre|escapejs }}" está agotada. ¿Tienen alguna pieza similar disponible?`;
         window.open(`https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(texto)}`, '_blank');
     }
 
     async function compartirPrenda() {
         const btn = document.getElementById('btnCompartir');
         const datos = {
-            title: '{{ prenda.nombre|escapejs }} | Lucas Olaz',
-            text: 'Mirá esta prenda en Lucas Olaz (${{ prenda.precio_final_formateado }}):',
+            title: '{{ prenda.nombre|escapejs }} | ATELIER & VINTAGE',
+            text: 'Mirá esta prenda en Atelier & Vintage (${{ prenda.precio_final_formateado }}):',
             url: window.location.href
         };
         if (navigator.share) {
@@ -343,7 +360,6 @@
         }
     }
 
-    // actualizar talle y stock maximo segun el boton elegido
     function seleccionarTalle(btn, talle, stockTalle) {
         talleSeleccionado = talle;
         stockMax = Number(stockTalle) || 1;
@@ -354,8 +370,10 @@
 
         const textoStock = document.getElementById('textoStock');
         if (textoStock) {
-            if (stockMax <= 2) {
-                textoStock.innerHTML = `<strong class="text-amber-600">¡Últimas ${stockMax} en talle ${talle}!</strong>`;
+            if (stockMax === 1) {
+                textoStock.innerHTML = `<strong class="text-[#9A4E2E]">✦ Pieza única en talle ${talle}</strong>`;
+            } else if (stockMax <= 2) {
+                textoStock.innerHTML = `<strong class="text-amber-700">¡Últimas ${stockMax} en talle ${talle}!</strong>`;
             } else {
                 textoStock.textContent = `Stock en talle ${talle}: ${stockMax}`;
             }
@@ -363,11 +381,11 @@
 
         document.getElementById('errorTalle').classList.add('hidden');
         document.querySelectorAll('.btn-talle').forEach(b => {
-            b.classList.remove('bg-neutral-900', 'text-white', 'border-neutral-900');
-            b.classList.add('border-neutral-300', 'text-neutral-800');
+            b.classList.remove('bg-[#1C1B19]', 'text-[#F7F3EB]', 'border-[#1C1B19]');
+            b.classList.add('bg-[#F7F3EB]', 'text-[#1C1B19]', 'border-[#D8CFC0]');
         });
-        btn.classList.remove('border-neutral-300', 'text-neutral-800');
-        btn.classList.add('bg-neutral-900', 'text-white', 'border-neutral-900');
+        btn.classList.remove('bg-[#F7F3EB]', 'text-[#1C1B19]', 'border-[#D8CFC0]');
+        btn.classList.add('bg-[#1C1B19]', 'text-[#F7F3EB]', 'border-[#1C1B19]');
     }
 
     function ajustarCantidad(delta) {

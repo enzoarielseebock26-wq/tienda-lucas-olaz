@@ -1,38 +1,37 @@
 {% extends 'productos/base.html' %}
 
-{% block title %}Seguimiento de pedido | Lucas Olaz{% endblock %}
+{% block title %}Seguimiento de pedido | ATELIER & VINTAGE{% endblock %}
 
 {% block content %}
 <main class="max-w-2xl mx-auto w-full px-4 sm:px-6 py-12 flex-1">
     <div class="text-center mb-8">
-        <p class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-400">Estado de compra</p>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-neutral-900 mt-1">Seguí tu pedido</h1>
-        <p class="text-sm text-neutral-500 mt-2">
-            Ingresá el número de pedido que te dimos al comprar y tu nombre.
+        <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#B56A48]">Estado de compra</p>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1C1B19] mt-1">Seguí tu pedido</h1>
+        <p class="text-sm text-[#6E675C] mt-2">
+            Ingresá el número de pedido que recibiste al comprar y tu nombre.
         </p>
     </div>
 
-    <!-- formulario de busqueda -->
     <form method="get" action="{% url 'seguimiento_pedido' %}"
-          class="bg-white rounded-3xl border border-neutral-200 p-6 shadow-sm space-y-4">
+          class="bg-white rounded-3xl border border-[#E3DCCF] p-6 shadow-2xs space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label for="pedido_id" class="block text-xs font-bold text-neutral-700 mb-1">N° de pedido *</label>
+                <label for="pedido_id" class="block text-xs font-bold text-[#3D3A34] mb-1">N° de pedido *</label>
                 <input type="number" id="pedido_id" name="pedido" min="1" required
                        value="{{ numero_buscado }}"
                        placeholder="Ej: 12"
-                       class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm font-semibold focus:border-neutral-900 focus:outline-none">
+                       class="w-full rounded-xl border border-[#D8CFC0] bg-[#F7F3EB] px-3.5 py-2.5 text-sm font-semibold focus:border-[#1C1B19] focus:bg-white focus:outline-none">
             </div>
             <div>
-                <label for="nombre_cliente" class="block text-xs font-bold text-neutral-700 mb-1">Tu nombre *</label>
+                <label for="nombre_cliente" class="block text-xs font-bold text-[#3D3A34] mb-1">Tu nombre *</label>
                 <input type="text" id="nombre_cliente" name="nombre" required
                        value="{{ nombre_buscado }}"
-                       placeholder="Ej: Juan"
-                       class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm focus:border-neutral-900 focus:outline-none">
+                       placeholder="Ej: Camila"
+                       class="w-full rounded-xl border border-[#D8CFC0] bg-[#F7F3EB] px-3.5 py-2.5 text-sm focus:border-[#1C1B19] focus:bg-white focus:outline-none">
             </div>
         </div>
         <button type="submit"
-                class="w-full bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-sm py-3 rounded-full transition">
+                class="w-full bg-[#1C1B19] hover:bg-[#B56A48] text-[#F7F3EB] font-bold text-sm py-3 rounded-full transition">
             Consultar estado
         </button>
     </form>
@@ -44,62 +43,60 @@
     {% endif %}
 
     {% if pedido %}
-        <section class="mt-8 bg-white rounded-3xl border border-neutral-200 p-6 sm:p-8 shadow-sm space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-neutral-100">
+        <section class="mt-8 bg-white rounded-3xl border border-[#E3DCCF] p-6 sm:p-8 shadow-2xs space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EFECE4]">
                 <div>
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Pedido #{{ pedido.pk }}</span>
-                    <h2 class="text-lg font-extrabold text-neutral-900">{{ pedido.cliente_nombre }}</h2>
-                    <p class="text-xs text-neutral-500">Registrado el {{ pedido.creado|date:"d/m/Y H:i" }}</p>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#B56A48]">Pedido #{{ pedido.pk }}</span>
+                    <h2 class="font-editorial text-2xl font-bold text-[#1C1B19]">{{ pedido.cliente_nombre }}</h2>
+                    <p class="text-xs text-[#6E675C]">Registrado el {{ pedido.creado|date:"d/m/Y H:i" }}</p>
                 </div>
                 <span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider
                     {% if pedido.estado == 'PENDIENTE' %}bg-amber-100 text-amber-800
                     {% elif pedido.estado == 'PAGADO' %}bg-emerald-100 text-emerald-800
-                    {% elif pedido.estado == 'ENTREGADO' %}bg-blue-100 text-blue-800
+                    {% elif pedido.estado == 'ENTREGADO' %}bg-[#1C1B19] text-[#F7F3EB]
                     {% else %}bg-red-100 text-red-800{% endif %}">
                     {{ pedido.get_estado_display }}
                 </span>
             </div>
 
-            <!-- barra de progreso visual -->
             {% if pedido.estado != 'CANCELADO' %}
                 <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="space-y-1.5">
-                        <div class="h-2 rounded-full bg-emerald-600"></div>
-                        <p class="text-[11px] font-bold text-neutral-900">1. Recibido</p>
+                        <div class="h-2 rounded-full bg-[#B56A48]"></div>
+                        <p class="text-[11px] font-bold text-[#1C1B19]">1. Recibido</p>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="h-2 rounded-full {% if pedido.estado == 'PAGADO' or pedido.estado == 'ENTREGADO' %}bg-emerald-600{% else %}bg-neutral-200{% endif %}"></div>
-                        <p class="text-[11px] font-bold {% if pedido.estado == 'PAGADO' or pedido.estado == 'ENTREGADO' %}text-neutral-900{% else %}text-neutral-400{% endif %}">2. Pagado</p>
+                        <div class="h-2 rounded-full {% if pedido.estado == 'PAGADO' or pedido.estado == 'ENTREGADO' %}bg-[#B56A48]{% else %}bg-[#EFECE4]{% endif %}"></div>
+                        <p class="text-[11px] font-bold {% if pedido.estado == 'PAGADO' or pedido.estado == 'ENTREGADO' %}text-[#1C1B19]{% else %}text-[#8C8476]{% endif %}">2. Pagado</p>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="h-2 rounded-full {% if pedido.estado == 'ENTREGADO' %}bg-emerald-600{% else %}bg-neutral-200{% endif %}"></div>
-                        <p class="text-[11px] font-bold {% if pedido.estado == 'ENTREGADO' %}text-neutral-900{% else %}text-neutral-400{% endif %}">3. Entregado</p>
+                        <div class="h-2 rounded-full {% if pedido.estado == 'ENTREGADO' %}bg-[#B56A48]{% else %}bg-[#EFECE4]{% endif %}"></div>
+                        <p class="text-[11px] font-bold {% if pedido.estado == 'ENTREGADO' %}text-[#1C1B19]{% else %}text-[#8C8476]{% endif %}">3. Entregado</p>
                     </div>
                 </div>
             {% endif %}
 
-            <!-- detalle de prendas -->
             <div class="space-y-2.5 pt-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-neutral-400">Prendas del pedido</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-[#8C8476]">Prendas del pedido</p>
                 {% for item in pedido.items.all %}
-                    <div class="flex items-center justify-between text-sm py-2 border-b border-neutral-100">
+                    <div class="flex items-center justify-between text-sm py-2 border-b border-[#EFECE4]">
                         <div>
-                            <span class="font-bold text-neutral-900">{{ item.cantidad }}x {{ item.nombre_producto }}</span>
-                            <span class="text-xs text-neutral-500 ml-1">(Talle {{ item.talle }})</span>
+                            <span class="font-bold text-[#1C1B19]">{{ item.cantidad }}x {{ item.nombre_producto }}</span>
+                            <span class="text-xs text-[#6E675C] ml-1">(Talle {{ item.talle }})</span>
                         </div>
                     </div>
                 {% endfor %}
             </div>
 
-            <div class="bg-neutral-50 rounded-2xl p-4 text-xs text-neutral-700 space-y-1">
+            <div class="bg-[#F7F3EB] border border-[#E3DCCF] rounded-2xl p-4 text-xs text-[#3D3A34] space-y-1">
                 <p><strong>Entrega:</strong> {{ pedido.entrega }}</p>
                 <p><strong>Medio de pago:</strong> {{ pedido.medio_pago }}</p>
-                <p class="text-base font-extrabold text-neutral-900 pt-1">Total: ${{ pedido.total_formateado }}</p>
+                <p class="text-base font-extrabold text-[#1C1B19] pt-1">Total: ${{ pedido.total_formateado }}</p>
             </div>
 
-            <a href="https://wa.me/{{ config.whatsapp }}?text=Hola%20Lucas%20Olaz!%20Consulto%20por%20mi%20Pedido%20%23{{ pedido.pk }}"
+            <a href="https://wa.me/{{ config.whatsapp }}?text=Hola!%20Consulto%20por%20mi%20Pedido%20%23{{ pedido.pk }}"
                target="_blank" rel="noopener"
-               class="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-full transition">
+               class="block w-full text-center bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-xs py-3.5 rounded-full transition">
                 Consultar por WhatsApp sobre este pedido
             </a>
         </section>

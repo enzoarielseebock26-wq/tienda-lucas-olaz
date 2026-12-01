@@ -1,24 +1,22 @@
 {% extends 'productos/base.html' %}
 {% load tienda_extras %}
 
-{% block title %}Catálogo | {{ config.portada_etiqueta|default:"ATELIER VINTAGE" }}{% endblock %}
+{% block title %}Catálogo | ATELIER & VINTAGE — Femenina · Unisex · Vintage{% endblock %}
 
 {% block content %}
-    <!-- portada editorial controlada desde Admin -->
+    <!-- portada editorial femenina, unisex y vintage -->
     <section class="relative bg-[#1C1A17] text-[#F7F3EB] overflow-hidden border-b border-[#E3DCCF]">
         {% if config.imagen_portada %}
-            <img src="{{ config.imagen_portada.url }}" alt="Portada Tienda"
+            <img src="{{ config.imagen_portada.url }}" alt="Portada Atelier & Vintage"
                  class="w-full h-[270px] sm:h-[400px] lg:h-[490px] object-cover object-center">
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"></div>
             <div class="absolute inset-x-0 bottom-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-5 sm:pb-8 flex flex-wrap items-center justify-between gap-3">
                 <div class="hidden sm:block">
-                    {% if config.portada_etiqueta %}
-                        <span class="inline-block bg-black/55 backdrop-blur-xs border border-white/20 text-[#E6B89C] text-[10px] font-extrabold uppercase tracking-[0.22em] px-3 py-1 rounded-full">
-                            {{ config.portada_etiqueta }}
-                        </span>
-                    {% endif %}
+                    <span class="inline-block bg-black/55 backdrop-blur-xs border border-white/20 text-[#E6B89C] text-[10px] font-extrabold uppercase tracking-[0.22em] px-3 py-1 rounded-full">
+                        {{ config.portada_etiqueta|default:"Femenina · Unisex · Vintage" }}
+                    </span>
                     <p class="font-editorial text-xl lg:text-2xl font-bold text-white mt-1 drop-shadow">
-                        {{ config.portada_titulo|default:"Indumentaria Femenina · Básicos Unisex · Selección Vintage" }}
+                        {{ config.portada_titulo|default:"Curaduría de Moda Femenina, Básicos Unisex & Piezas Únicas" }}
                     </p>
                 </div>
                 <div class="flex items-center gap-2.5 ml-auto sm:ml-0">
@@ -36,19 +34,22 @@
             <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
                 <div class="max-w-3xl">
                     <div class="flex flex-wrap items-center gap-2 mb-4">
-                        <span class="inline-block bg-[#F7F3EB]/10 border border-[#E6B89C]/35 text-[#E6B89C] text-[11px] font-extrabold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full">
+                        <a href="{% url 'catalogo' %}?categoria=FEMENINA#seccion-catalogo"
+                           class="inline-block bg-[#F7F3EB]/10 hover:bg-[#F7F3EB]/20 border border-[#E6B89C]/35 text-[#E6B89C] text-[11px] font-extrabold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full transition">
                             Indumentaria Femenina
-                        </span>
-                        <span class="inline-block bg-white/10 border border-white/15 text-[#F7F3EB] text-[11px] font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full">
+                        </a>
+                        <a href="{% url 'catalogo' %}?categoria=UNISEX#seccion-catalogo"
+                           class="inline-block bg-white/10 hover:bg-white/20 border border-white/15 text-[#F7F3EB] text-[11px] font-bold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full transition">
                             Básicos Unisex
-                        </span>
-                        <span class="inline-block bg-[#B56A48]/25 border border-[#B56A48]/50 text-[#F3C6B1] text-[11px] font-extrabold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full">
+                        </a>
+                        <a href="{% url 'catalogo' %}?categoria=VINTAGE#seccion-catalogo"
+                           class="inline-block bg-[#B56A48]/25 hover:bg-[#B56A48]/40 border border-[#B56A48]/50 text-[#F3C6B1] text-[11px] font-extrabold uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full transition">
                             ✦ Selección Vintage
-                        </span>
+                        </a>
                     </div>
 
                     <h1 class="font-editorial text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06] text-[#F7F3EB]">
-                        {{ config.portada_titulo|default:"Prendas con historia, cortes actuales y esenciales sin género." }}
+                        Prendas con historia, cortes actuales y esenciales sin género.
                     </h1>
 
                     <p class="text-[#D8CFC0] mt-4 max-w-xl text-sm sm:text-base leading-relaxed">
@@ -60,7 +61,7 @@
                            class="bg-[#F7F3EB] hover:bg-[#B56A48] text-[#1C1B19] hover:text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-full transition">
                             Explorar colección
                         </a>
-                        <a href="{% url 'catalogo' %}?q=Vintage#seccion-catalogo"
+                        <a href="{% url 'catalogo' %}?categoria=VINTAGE#seccion-catalogo"
                            class="bg-[#B56A48]/20 hover:bg-[#B56A48] border border-[#B56A48]/60 text-[#F7F3EB] text-xs sm:text-sm font-bold px-5 py-3 rounded-full transition">
                             ✦ Ver piezas Vintage
                         </a>
@@ -106,18 +107,18 @@
     <main id="seccion-catalogo" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 flex-1">
         <!-- tarjetas de acceso por universo de estilo -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
-            <a href="{% url 'catalogo' %}?q=Femenina#seccion-catalogo"
-               class="group bg-white hover:bg-[#1C1B19] border border-[#E3DCCF] rounded-2xl p-5 transition duration-300 flex items-center justify-between">
+            <a href="{% url 'catalogo' %}?categoria=FEMENINA#seccion-catalogo"
+               class="group bg-white hover:bg-[#1C1B19] border {% if categoria_actual == 'FEMENINA' %}border-[#1C1B19] ring-1 ring-[#1C1B19]{% else %}border-[#E3DCCF]{% endif %} rounded-2xl p-5 transition duration-300 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B56A48]">Colección</span>
                     <h3 class="font-editorial text-2xl font-bold text-[#1C1B19] group-hover:text-[#F7F3EB] transition">Indumentaria Femenina</h3>
-                    <p class="text-xs text-[#6E675C] group-hover:text-[#D8CFC0] mt-0.5">Sastrería, vestidos, tejidos y cortes fluidos</p>
+                    <p class="text-xs text-[#6E675C] group-hover:text-[#D8CFC0] mt-0.5">Sastrería, vestidos, blusas y cortes fluidos</p>
                 </div>
                 <span class="w-9 h-9 rounded-full bg-[#EFECE4] group-hover:bg-[#B56A48] text-[#1C1B19] group-hover:text-white flex items-center justify-center text-sm font-bold transition">→</span>
             </a>
 
-            <a href="{% url 'catalogo' %}?q=Unisex#seccion-catalogo"
-               class="group bg-white hover:bg-[#1C1B19] border border-[#E3DCCF] rounded-2xl p-5 transition duration-300 flex items-center justify-between">
+            <a href="{% url 'catalogo' %}?categoria=UNISEX#seccion-catalogo"
+               class="group bg-white hover:bg-[#1C1B19] border {% if categoria_actual == 'UNISEX' %}border-[#1C1B19] ring-1 ring-[#1C1B19]{% else %}border-[#E3DCCF]{% endif %} rounded-2xl p-5 transition duration-300 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6E675C] group-hover:text-[#E6B89C]">Sin Género</span>
                     <h3 class="font-editorial text-2xl font-bold text-[#1C1B19] group-hover:text-[#F7F3EB] transition">Básicos Unisex</h3>
@@ -126,8 +127,8 @@
                 <span class="w-9 h-9 rounded-full bg-[#EFECE4] group-hover:bg-[#B56A48] text-[#1C1B19] group-hover:text-white flex items-center justify-center text-sm font-bold transition">→</span>
             </a>
 
-            <a href="{% url 'catalogo' %}?q=Vintage#seccion-catalogo"
-               class="group bg-[#EFECE4] hover:bg-[#1C1B19] border border-[#D8CFC0] rounded-2xl p-5 transition duration-300 flex items-center justify-between">
+            <a href="{% url 'catalogo' %}?categoria=VINTAGE#seccion-catalogo"
+               class="group bg-[#EFECE4] hover:bg-[#1C1B19] border {% if categoria_actual == 'VINTAGE' %}border-[#1C1B19] ring-1 ring-[#1C1B19]{% else %}border-[#D8CFC0]{% endif %} rounded-2xl p-5 transition duration-300 flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#9A4E2E] group-hover:text-[#E6B89C]">✦ Curaduría 80s & 90s</span>
                     <h3 class="font-editorial text-2xl font-bold text-[#1C1B19] group-hover:text-[#F7F3EB] transition">Selección Vintage</h3>
@@ -367,7 +368,7 @@
                             {% endif %}
 
                             <div class="mt-3 text-xs text-[#6E675C]">
-                                <strong class="text-[#3D3A34]">Talles / Medidas:</strong> {{ prenda.talles }}
+                                <strong class="text-[#3D3A34]">Talles / Medidas:</strong> {{ prenda.talles|default:"Único" }}
                             </div>
 
                             <div class="mt-auto pt-4 flex items-end justify-between gap-2 border-t border-[#EFECE4]">
@@ -465,15 +466,22 @@
             descripcion: '{{ prenda.descripcion|escapejs }}',
             imagen: '{% if prenda.imagen %}{{ prenda.imagen.url|escapejs }}{% elif prenda.imagenes.first %}{{ prenda.imagenes.first.imagen.url|escapejs }}{% endif %}',
             url: '{% url "detalle_producto" prenda.pk %}',
-            talles: [
+            talles: (function() {
                 {% if prenda.stock_talles.all %}
-                    {% for t in prenda.stock_talles.all %}
-                        { nombre: '{{ t.talle|escapejs }}', stock: {{ t.stock }} },
-                    {% endfor %}
+                    return [
+                        {% for t in prenda.stock_talles.all %}
+                            { nombre: '{{ t.talle|escapejs }}', stock: {{ t.stock }} },
+                        {% endfor %}
+                    ];
                 {% else %}
-                    { nombre: '{{ prenda.talles|default:"Único"|escapejs }}', stock: {{ prenda.stock }} },
+                    const raw = '{{ prenda.talles|default:"Único"|escapejs }}';
+                    const stockTotal = {{ prenda.stock }};
+                    return raw.split(',')
+                        .map(s => s.trim())
+                        .filter(Boolean)
+                        .map(nombre => ({ nombre, stock: stockTotal }));
                 {% endif %}
-            ]
+            })()
         },
         {% endfor %}
     };
@@ -508,11 +516,18 @@
             if (t.stock <= 0) {
                 return `<span class="px-3.5 py-2 rounded-xl border border-[#E3DCCF] text-xs font-bold text-[#C2B9AA] line-through">${t.nombre}</span>`;
             }
-            return `<button type="button" onclick="seleccionarTalleVR('${t.nombre}', this)"
+            return `<button type="button" onclick="seleccionarTalleVR('${t.nombre.replace(/'/g, "\\'")}', this)"
                             class="btn-talle-vr px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F7F3EB] text-xs font-bold text-[#1C1B19] hover:border-[#1C1B19] transition">
                         ${t.nombre}
                     </button>`;
         }).join('');
+
+        // autoseleccionar si hay un único talle disponible
+        const disponibles = p.talles.filter(t => t.stock > 0);
+        if (disponibles.length === 1) {
+            const primerBtn = contTalles.querySelector('.btn-talle-vr');
+            if (primerBtn) seleccionarTalleVR(disponibles[0].nombre, primerBtn);
+        }
 
         const modal = document.getElementById('modalVistaRapida');
         modal.classList.remove('hidden');
@@ -552,5 +567,9 @@
             cantidad: 1
         });
     }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') cerrarVistaRapida();
+    });
 </script>
 {% endblock %}
